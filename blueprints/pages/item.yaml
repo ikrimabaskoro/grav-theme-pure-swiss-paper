@@ -1,0 +1,32 @@
+title: Blog Article Item
+'@extends':
+  type: default
+  context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      type: tabs
+      active: 1
+      fields:
+        article_meta:
+          type: tab
+          title: Article Card Details
+          fields:
+            header.category:
+              type: text
+              label: 'Category'
+              default: 'Editorial'
+            header.read_time:
+              type: text
+              label: 'Read Time'
+              default: '4 min read'
+            header.summary:
+              type: textarea
+              label: 'Short Card Summary (2 lines)'
+              rows: 2
+            header.cover_image:
+              type: filepicker
+              label: 'Card Cover Thumbnail (72x52)'
+              folder: '@self'
+              preview_images: true

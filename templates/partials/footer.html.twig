@@ -1,0 +1,8 @@
+{% set copyright_line = theme_config.copyright_text is defined ? theme_config.copyright_text : '© 2026 John Doe. All rights reserved.' %}
+{% set powered_line = theme_config.powered_by_text is defined ? theme_config.powered_by_text : 'Powered by Grav CMS · Pure Swiss Paper' %}
+{% if copyright_line or powered_line %}
+<footer class="site-footer">
+    {% if copyright_line %}<p class="footer-line">{{ copyright_line }}</p>{% endif %}
+    {% if powered_line %}<p class="footer-line">{{ powered_line }}</p>{% endif %}
+</footer>
+{% endif %}

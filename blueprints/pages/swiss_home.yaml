@@ -1,0 +1,306 @@
+title: Swiss Paper Portfolio
+'@extends':
+  type: default
+  context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      type: tabs
+      active: 1
+
+      fields:
+        profile_tab:
+          type: tab
+          title: Profile, Bio & Connect
+          fields:
+            header.avatar_type:
+              type: select
+              label: 'Avatar Display Mode'
+              default: 'vector'
+              options:
+                vector: 'Built-in Monochrome Vector Avatar'
+                image: 'Page Media Photo (select file below)'
+
+            header.avatar_file:
+              type: filepicker
+              label: 'Page Media Avatar File'
+              folder: '@self'
+              preview_images: true
+              accept:
+                - image/*
+              description: 'Upload your photo in the Content tab (Page Media), save the page, then pick it here.'
+
+            header.greeting_name:
+              type: text
+              label: 'Display Heading'
+              default: "Hey — I'm John Doe"
+              placeholder: "Hey — I'm John Doe"
+
+            header.greeting_emoji:
+              type: text
+              label: 'Greeting Emoji'
+              default: '👋'
+              placeholder: '👋'
+
+            header.role_subtitle:
+              type: text
+              label: 'Role / Subtitle'
+              default: 'Creative Vibe Coder'
+              placeholder: 'Creative Vibe Coder'
+
+            header.bio_text:
+              type: textarea
+              label: 'Short Bio Description'
+              rows: 4
+              default: 'I craft minimalist web interfaces, custom Grav CMS themes, and interactive visual tools. Balancing code and design with a pragmatic, human-centered approach.'
+
+            header.connect_label:
+              type: text
+              label: 'Connect Button Label'
+              default: "Let's connect"
+              placeholder: "Let's connect"
+
+            header.connect_action:
+              type: select
+              label: 'Connect Button Action'
+              default: 'modal'
+              options:
+                modal: 'Open Interactive Brief Modal'
+                url: 'Open External URL / Mailto'
+
+            header.connect_url:
+              type: text
+              label: 'Connect External URL (when Action = URL)'
+              placeholder: 'https://cal.com/username or mailto:you@domain.com'
+
+            header.contact_email:
+              type: text
+              label: 'Direct Contact Email (for Inquiry Modal & Mobile CTA)'
+              default: 'hello@johndoe.dev'
+              placeholder: 'hello@johndoe.dev'
+
+            header.socials:
+              type: list
+              label: 'Social Media Links'
+              style: vertical
+              fields:
+                .platform:
+                  type: select
+                  label: 'Platform Icon'
+                  default: 'github'
+                  options:
+                    github: 'GitHub'
+                    x: 'X (Twitter)'
+                    linkedin: 'LinkedIn'
+                    instagram: 'Instagram'
+                    email: 'Email Envelope'
+                    globe: 'Website / Globe'
+                    youtube: 'YouTube'
+                    dribbble: 'Dribbble'
+                .label:
+                  type: text
+                  label: 'Accessible Label'
+                .url:
+                  type: text
+                  label: 'Profile URL or mailto:'
+
+        works_tab:
+          type: tab
+          title: Selected Works
+          fields:
+            header.works_title:
+              type: text
+              label: 'Section Title'
+              default: 'Selected Works'
+
+            header.works_per_page:
+              type: number
+              label: 'Projects Per Page'
+              default: 2
+              validate:
+                min: 1
+                max: 12
+
+            header.works:
+              type: list
+              label: 'Portfolio Projects (Add, Edit, Reorder or Delete)'
+              style: vertical
+              fields:
+                .title:
+                  type: text
+                  label: 'Project Title'
+                  validate:
+                    required: true
+                .subtitle:
+                  type: text
+                  label: 'Short Subtitle'
+                  placeholder: 'Creative Blog & Bento Portfolio'
+                .year:
+                  type: text
+                  label: 'Year'
+                  default: '2026'
+                .category:
+                  type: text
+                  label: 'Category'
+                  default: 'Design & Dev'
+                .thumb_style:
+                  type: select
+                  label: 'Thumbnail Preview Mode'
+                  default: 'image'
+                  options:
+                    image: 'Uploaded Page Image'
+                    jakarta_noir: 'Built-in Obsidian Bento Mini UI'
+                    suite_qloud: 'Built-in Cloud Storefront Mini UI'
+                    grav_arch: 'Built-in Grav Architecture Mini UI'
+                    mourent: 'Built-in Mobility App Mini UI'
+                    suitelab: 'Built-in AI Studio Mini UI'
+                    editorial_grid: 'Built-in Swiss Editorial Mini UI'
+                .image:
+                  type: filepicker
+                  label: 'Project Thumbnail Image (when Thumbnail Mode = Uploaded Page Image)'
+                  folder: '@self'
+                  preview_images: true
+                  accept:
+                    - image/*
+                .summary:
+                  type: textarea
+                  label: 'Case Study Summary (Modal)'
+                  rows: 3
+                .stack:
+                  type: text
+                  label: 'Tech / Design Stack (comma-separated)'
+                  placeholder: 'Grav CMS 2.0, Twig, CSS Grid'
+                .live_url:
+                  type: text
+                  label: 'Live Project URL (optional)'
+                  placeholder: 'https://example.com'
+
+        history_tab:
+          type: tab
+          title: Work History
+          fields:
+            header.history_title:
+              type: text
+              label: 'Section Title'
+              default: 'Work History'
+
+            header.history_per_page:
+              type: number
+              label: 'Roles Per Page (Desktop) / Initial Visible (Mobile)'
+              default: 3
+              validate:
+                min: 1
+                max: 20
+
+            header.history:
+              type: list
+              label: 'Work History Entries (Add, Edit, Reorder or Delete)'
+              style: vertical
+              fields:
+                .company:
+                  type: text
+                  label: 'Company / Role Title'
+                  validate:
+                    required: true
+                .period:
+                  type: text
+                  label: 'Date Range'
+                  placeholder: '2024–Present'
+                .description:
+                  type: textarea
+                  label: 'Role Description (Wraps downward, never truncated)'
+                  rows: 2
+                .icon_type:
+                  type: select
+                  label: 'Badge Icon Style'
+                  default: 'briefcase'
+                  options:
+                    suitemedia: 'Geometric Studio S Mark'
+                    briefcase: 'Classic Briefcase Icon'
+                    terminal: 'Code Terminal Mark'
+                    layers: 'Design System Layers Mark'
+                    globe: 'Cloud / Web Globe Mark'
+                    spark: 'Creative Studio Spark Mark'
+                    image: 'Uploaded Custom Icon Image'
+                .icon_image:
+                  type: filepicker
+                  label: 'Custom Badge Icon Image (when Icon Style = Uploaded Custom Icon Image)'
+                  folder: '@self'
+                  preview_images: true
+
+        articles_tab:
+          type: tab
+          title: Latest Articles
+          fields:
+            header.articles_title:
+              type: text
+              label: 'Section Title'
+              default: 'Latest Articles'
+
+            header.articles_per_page:
+              type: number
+              label: 'Articles Per Page'
+              default: 3
+              validate:
+                min: 1
+                max: 20
+
+            header.use_child_pages:
+              type: toggle
+              label: 'Also Include Child Blog Pages (template: item)'
+              highlight: 1
+              default: 1
+              options:
+                1: 'Yes (Merge child item pages + list below)'
+                0: 'No (Use list below only)'
+              validate:
+                type: bool
+
+            header.articles:
+              type: list
+              label: 'Blog Articles (Add, Edit, Reorder or Delete)'
+              style: vertical
+              fields:
+                .title:
+                  type: text
+                  label: 'Article Headline'
+                  validate:
+                    required: true
+                .date:
+                  type: text
+                  label: 'Publish Date'
+                  placeholder: 'Nov 22, 2026'
+                .read_time:
+                  type: text
+                  label: 'Reading Time'
+                  placeholder: '4 min read'
+                .category:
+                  type: text
+                  label: 'Category'
+                  default: 'Editorial'
+                .summary:
+                  type: textarea
+                  label: 'Card Excerpt (2-line summary)'
+                  rows: 2
+                .cover_style:
+                  type: select
+                  label: 'Cover Thumbnail Mode'
+                  default: 'image'
+                  options:
+                    image: 'Uploaded Page Image'
+                    dark_grid: 'Built-in Obsidian Grid Cover'
+                    light_swiss: 'Built-in Swiss Typography Cover'
+                    blue_cloud: 'Built-in Cloud Blueprint Cover'
+                    terminal_code: 'Built-in Terminal Code Cover'
+                    warm_paper: 'Built-in Warm Editorial Cover'
+                .image:
+                  type: filepicker
+                  label: 'Cover Thumbnail Image (when Cover Mode = Uploaded Page Image)'
+                  folder: '@self'
+                  preview_images: true
+                  accept:
+                    - image/*
+                .body:
+                  type: markdown
+                  label: 'Full Article Body (Markdown / Paragraphs for Reader Modal)'

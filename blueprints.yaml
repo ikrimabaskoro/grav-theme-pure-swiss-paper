@@ -1,0 +1,57 @@
+name: Pure Swiss Paper
+slug: pure-swiss-paper
+type: theme
+version: 1.0.0
+description: A responsive minimalist-clean Pure Swiss Paper single-page portfolio and blogging theme for Creative & Vibe Coders
+icon: user-circle
+author:
+  name: Ikrima Baskoro
+  email: hello@ikrimabaskoro.my.id
+  url: https://ikrimabaskoro.my.id
+homepage: https://github.com/araaaabbb/grav-theme-pure-swiss-paper
+keywords: grav, theme, pure-swiss-paper, minimalist, swiss, portfolio, blog, vibe-coder
+bugs: https://github.com/araaaabbb/grav-theme-pure-swiss-paper/issues
+license: MIT
+compatibility:
+  grav:
+    - '1.7'
+    - '2.0'
+dependencies:
+  - { name: grav, version: ">=1.7.8" }
+
+form:
+  validation: loose
+  fields:
+    section_branding:
+      type: section
+      title: Site Favicon
+      text: 'Upload your frontend website favicon here (stored in user/images/ and applied globally across all pages). Homepage Profile, Works, History, and Articles are edited under Pages -> Home.'
+      underline: true
+
+    favicon:
+      type: file
+      label: 'Site Favicon (PNG, ICO, SVG)'
+      destination: 'user://images'
+      multiple: false
+      accept:
+        - .ico
+        - .png
+        - .svg
+        - image/*
+
+    section_footer:
+      type: section
+      title: Footer Copyright & Credit
+      underline: true
+
+    copyright_text:
+      type: text
+      label: 'Copyright Line'
+      default: '© 2026 John Doe. All rights reserved.'
+      placeholder: '© 2026 John Doe. All rights reserved.'
+
+    powered_by_text:
+      type: text
+      label: 'Powered By Line'
+      default: 'Powered by Grav CMS · Pure Swiss Paper'
+      placeholder: 'Powered by Grav CMS · Pure Swiss Paper'

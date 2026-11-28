@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="{{ grav.language.getActive ?: 'en' }}">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <title>{% if page.title %}{{ page.title|e('html') }} — {% endif %}{{ site.title|e('html') }}</title>
+    {% include 'partials/metadata.html.twig' ignore missing %}
+
+    {% set favicon_url = '' %}
+    {% if theme_config.favicon is iterable and theme_config.favicon|first %}
+        {% set fav_item = theme_config.favicon|first %}
+        {% if fav_item.path is defined and fav_item.path %}
+            {% set favicon_url = url(fav_item.path) %}
+        {% endif %}
+    {% endif %}
+    {% if not favicon_url %}
+        {% set favicon_url = swiss_user_favicon ?: url('theme://images/favicon.png') %}
+    {% endif %}
+
+    {% if favicon_url %}
+        <link rel="icon" href="{{ favicon_url }}" />
+        <link rel="shortcut icon" href="{{ favicon_url }}" />
+        <link rel="apple-touch-icon" href="{{ favicon_url }}" />
+    {% endif %}
+
+    {% do assets.addCss('theme://css/pure-swiss-paper.css', 100) %}
+    {% do assets.addJs('theme://js/pure-swiss-paper.js', {'group': 'bottom'}) %}
+    {{ assets.css()|raw }}
+    {{ assets.js()|raw }}
+</head>
+<body class="{{ page.header.body_classes }}">
+    {% block content %}{% endblock %}
+
+    <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="modal-box">
+            <div class="modal-head">
+                <span class="modal-kicker" id="modalKicker">DETAILS</span>
+                <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close modal">&times;</button>
+            </div>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <div class="toast-pill" id="toastPill" role="status" aria-live="polite"></div>
+
+    {{ assets.js('bottom')|raw }}
+</body>
+</html>

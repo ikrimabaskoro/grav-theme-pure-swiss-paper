@@ -1,0 +1,161 @@
+{% macro social_icon(platform) %}
+{% if platform == 'github' %}
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+{% elseif platform == 'x' %}
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+{% elseif platform == 'linkedin' %}
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z"/></svg>
+{% elseif platform == 'instagram' %}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+{% elseif platform == 'email' %}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+{% elseif platform == 'youtube' %}
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+{% elseif platform == 'dribbble' %}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M19.13 5.09C15.22 9.14 10 10.44 2.25 10.94"/><path d="M21.75 12.84c-6.62-1.41-12.14 1-16.38 6.32"/><path d="M8.56 2.75c4.37 6 6 9.42 8 17.72"/></svg>
+{% else %}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+{% endif %}
+{% endmacro %}
+
+{% macro history_icon(type, img_url) %}
+{% if type == 'image' and img_url %}
+    <img src="{{ img_url }}" alt="" />
+{% elseif type == 'suitemedia' %}
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M15.5 4.5H9.5C7.567 4.5 6 6.067 6 8C6 9.933 7.567 11.5 9.5 11.5H14.5C16.433 11.5 18 13.067 18 15C18 16.933 16.433 18.5 14.5 18.5H8.5" stroke="#111827" stroke-width="3.6" stroke-linecap="square"/>
+    </svg>
+{% elseif type == 'terminal' %}
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="3"/><polyline points="8 10 11 12 8 14"/><line x1="13" y1="14" x2="16" y2="14"/>
+    </svg>
+{% elseif type == 'layers' %}
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+    </svg>
+{% elseif type == 'globe' %}
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"/>
+    </svg>
+{% elseif type == 'spark' %}
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>
+    </svg>
+{% else %}
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M9 6V5C9 3.89543 9.89543 3 11 3H13C14.1046 3 15 3.89543 15 5V6" stroke="#4B2E1E" stroke-width="2"/>
+        <rect x="3" y="6" width="18" height="14" rx="2.5" fill="#7C4A2D"/>
+        <path d="M3 11H21V13H3V11Z" fill="#5C341E"/>
+        <rect x="10.5" y="10" width="3" height="3.5" rx="0.7" fill="#E5B97B"/>
+    </svg>
+{% endif %}
+{% endmacro %}
+
+{% macro work_thumb_art(style, img_url, title) %}
+{% if style == 'image' and img_url %}
+    <img src="{{ img_url }}" alt="{{ title|e('html_attr') }}" loading="lazy" />
+{% elseif style == 'jakarta_noir' %}
+    <div class="mini-ui-noir">
+        <div class="mini-ui-noir-bar"><span>Obsidian</span><span>Works &middot; Logs</span></div>
+        <div class="mini-ui-noir-hero">
+            <strong>Obsidian Bento</strong>
+            <span>Minimalist-clean bento portfolio &amp; blogging theme</span>
+        </div>
+        <div class="mini-ui-noir-row">
+            <div class="mini-ui-noir-box"></div>
+            <div class="mini-ui-noir-box"></div>
+        </div>
+    </div>
+{% elseif style == 'suite_qloud' %}
+    <div class="mini-ui-qloud">
+        <div class="mini-ui-qloud-nav"><span>Nimbus</span><span class="mini-ui-qloud-pill">Deploy</span></div>
+        <div class="mini-ui-qloud-center">
+            <strong>Developer Cloud</strong>
+            <span>High-speed NVMe cloud infrastructure &amp; domain platform</span>
+            <div class="mini-ui-qloud-cta"><i>Get Started</i><i class="sec">Pricing</i></div>
+        </div>
+        <div class="mini-ui-qloud-cards">
+            <div class="mini-ui-qloud-card"><span class="mini-ui-qloud-dot"></span><span class="mini-ui-qloud-line"></span></div>
+            <div class="mini-ui-qloud-card"><span class="mini-ui-qloud-dot"></span><span class="mini-ui-qloud-line"></span></div>
+            <div class="mini-ui-qloud-card"><span class="mini-ui-qloud-dot"></span><span class="mini-ui-qloud-line"></span></div>
+        </div>
+    </div>
+{% elseif style == 'grav_arch' %}
+    <div class="mini-ui-grav">
+        <div class="mini-ui-grav-top"><span class="mini-ui-grav-tag">GRAV CMS 2.0</span></div>
+        <div class="mini-ui-grav-grid">
+            <div class="mini-ui-grav-pane"><div class="mini-ui-grav-bar accent"></div><div class="mini-ui-grav-bar"></div><div class="mini-ui-grav-bar"></div></div>
+            <div class="mini-ui-grav-pane"><div class="mini-ui-grav-bar"></div><div class="mini-ui-grav-bar accent"></div></div>
+        </div>
+    </div>
+{% elseif style == 'mourent' %}
+    <div class="mini-ui-mourent">
+        <div class="mini-ui-mourent-head"><span>VELOCE</span><span>MY</span></div>
+        <div class="mini-ui-mourent-card">
+            <div><strong>Fleet Mobility</strong><span>Executive Chauffeur &amp; Rental</span></div>
+            <span class="mini-ui-mourent-badge">BOOK</span>
+        </div>
+    </div>
+{% elseif style == 'suitelab' %}
+    <div class="mini-ui-lab">
+        <div class="mini-ui-lab-head"><span>studio.lab</span><span>AI</span></div>
+        <div class="mini-ui-lab-body">
+            <div class="mini-ui-lab-row"><div class="mini-ui-lab-chip dark"></div><div class="mini-ui-lab-chip"></div></div>
+            <div class="mini-ui-lab-row"><div class="mini-ui-lab-chip"></div><div class="mini-ui-lab-chip dark"></div></div>
+        </div>
+    </div>
+{% else %}
+    <div class="mini-ui-editorial">
+        <div class="mini-ui-editorial-title">Editorial System</div>
+        <div class="mini-ui-editorial-cols">
+            <div class="mini-ui-editorial-col"></div>
+            <div class="mini-ui-editorial-col"></div>
+        </div>
+    </div>
+{% endif %}
+{% endmacro %}
+
+{% macro article_cover_art(style, img_url, title) %}
+{% if style == 'image' and img_url %}
+    <img src="{{ img_url }}" alt="{{ title|e('html_attr') }}" loading="lazy" />
+{% elseif style == 'dark_grid' %}
+    <svg width="72" height="52" viewBox="0 0 72 52" fill="none" aria-hidden="true">
+        <rect width="72" height="52" fill="#111827"/>
+        <rect x="10" y="10" width="22" height="14" rx="2" fill="#1F2937" stroke="#374151"/>
+        <rect x="36" y="10" width="26" height="32" rx="2" fill="#1F2937" stroke="#374151"/>
+        <rect x="10" y="28" width="22" height="14" rx="2" fill="#E16B5A"/>
+    </svg>
+{% elseif style == 'blue_cloud' %}
+    <svg width="72" height="52" viewBox="0 0 72 52" fill="none" aria-hidden="true">
+        <rect width="72" height="52" fill="#EFF6FF"/>
+        <rect x="10" y="11" width="52" height="30" rx="4" fill="#FFFFFF" stroke="#BFDBFE"/>
+        <circle cx="22" cy="26" r="5" fill="#2563EB"/>
+        <rect x="32" y="22" width="22" height="3" rx="1.5" fill="#1E3A8A"/>
+        <rect x="32" y="28" width="15" height="2.5" rx="1.25" fill="#93C5FD"/>
+    </svg>
+{% elseif style == 'terminal_code' %}
+    <svg width="72" height="52" viewBox="0 0 72 52" fill="none" aria-hidden="true">
+        <rect width="72" height="52" fill="#18181B"/>
+        <circle cx="13" cy="12" r="2" fill="#EF4444"/>
+        <circle cx="19" cy="12" r="2" fill="#F59E0B"/>
+        <circle cx="25" cy="12" r="2" fill="#10B981"/>
+        <rect x="11" y="20" width="28" height="3" rx="1.5" fill="#E5E7EB"/>
+        <rect x="11" y="27" width="44" height="3" rx="1.5" fill="#52525B"/>
+        <rect x="11" y="34" width="34" height="3" rx="1.5" fill="#E16B5A"/>
+    </svg>
+{% elseif style == 'warm_paper' %}
+    <svg width="72" height="52" viewBox="0 0 72 52" fill="none" aria-hidden="true">
+        <rect width="72" height="52" fill="#FAF8F5"/>
+        <circle cx="36" cy="26" r="14" stroke="#111827" stroke-width="1.5"/>
+        <line x1="12" y1="26" x2="60" y2="26" stroke="#E5E7EB" stroke-width="1"/>
+    </svg>
+{% else %}
+    <svg width="72" height="52" viewBox="0 0 72 52" fill="none" aria-hidden="true">
+        <rect width="72" height="52" fill="#F3F4F6"/>
+        <rect x="12" y="12" width="48" height="28" rx="3" fill="#FFFFFF" stroke="#E5E7EB"/>
+        <rect x="18" y="18" width="24" height="4" rx="2" fill="#111827"/>
+        <rect x="18" y="25" width="36" height="3" rx="1.5" fill="#9CA3AF"/>
+        <rect x="18" y="31" width="28" height="3" rx="1.5" fill="#D1D5DB"/>
+    </svg>
+{% endif %}
+{% endmacro %}
