@@ -36,6 +36,9 @@ class PureSwissPaper extends Theme
         $twig = $grav['twig'];
         $baseUrl = rtrim($grav['base_url_relative'] ?? '', '/');
 
+        // Ensure theme_config always reflects live merged theme configuration
+        $twig->twig_vars['theme_config'] = $grav['config']->get('themes.pure-swiss-paper', []);
+
         // Check standard Grav user://images/ stream for global favicon file
         $userFaviconUrl = '';
         foreach (['user://images/favicon.png', 'user://images/favicon.ico', 'user://images/favicon.svg'] as $stream) {

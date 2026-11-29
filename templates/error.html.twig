@@ -2,6 +2,7 @@
 
 {% block content %}
 <main class="default-article-wrap">
+    {% include 'partials/nav.html.twig' %}
     <article class="default-article-card" style="text-align:center;">
         <p style="font-size:12px;font-weight:600;color:#6B7280;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px;">Error {{ page.header.http_response_code|default('404') }}</p>
         <h1>{{ page.title|default('Page Not Found') }}</h1>

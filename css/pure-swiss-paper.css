@@ -928,6 +928,17 @@ html, body {
   line-height: 1.6;
 }
 
+.footer-line a {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s ease;
+}
+
+.footer-line a:hover {
+  color: var(--text-primary);
+}
+
 /* DESKTOP SPLIT LAYOUT (>= 960px) — Full-Scale 1:1 Normal Web Proportions & Vertical Centering */
 @media (min-width: 960px) {
   html {
@@ -1440,4 +1451,160 @@ html, body {
   line-height: 1.7;
   color: #374151;
   margin-bottom: 14px;
+}
+
+/* Subpage Top Navigation (default.html.twig, item.html.twig, error.html.twig) */
+.swiss-subpage-header {
+  margin-bottom: 24px;
+}
+
+.swiss-top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 12px 18px;
+  border: 1px solid var(--border-card);
+  border-radius: 12px;
+  background: #FFFFFF;
+}
+
+.swiss-brand-link {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #111827;
+  text-decoration: none;
+  letter-spacing: -0.015em;
+}
+
+.swiss-nav-list {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.swiss-nav-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: #6B7280;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.swiss-nav-link:hover,
+.swiss-nav-link.is-active {
+  color: #111827;
+  font-weight: 600;
+}
+
+.subpage-back-row {
+  margin-bottom: 16px;
+}
+
+.subpage-back-link {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #111827;
+  text-decoration: none;
+}
+
+.subpage-back-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.subpage-meta {
+  font-size: 12.5px;
+  color: #6B7280;
+  margin-bottom: 18px;
+}
+
+/* Rendered Markdown Typography inside Article Modal & Subpage Prose */
+.modal-article-body > *:first-child {
+  margin-top: 14px;
+}
+
+.modal-article-body h2,
+.prose h2 {
+  margin-top: 20px;
+  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: -0.015em;
+}
+
+.modal-article-body h3,
+.prose h3 {
+  margin-top: 16px;
+  margin-bottom: 6px;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.modal-article-body ul,
+.modal-article-body ol,
+.prose ul,
+.prose ol {
+  margin-top: 12px;
+  margin-bottom: 12px;
+  padding-left: 20px;
+  color: #374151;
+  font-size: 15px;
+  line-height: 1.68;
+}
+
+.modal-article-body li + li,
+.prose li + li {
+  margin-top: 5px;
+}
+
+.modal-article-body blockquote,
+.prose blockquote {
+  margin: 14px 0;
+  padding: 10px 14px;
+  border-left: 2.5px solid #111827;
+  background: #F9FAFB;
+  color: #374151;
+  font-size: 14.5px;
+}
+
+.modal-article-body code,
+.prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  background: #F3F4F6;
+  color: #111827;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+.modal-article-body pre,
+.prose pre {
+  margin: 14px 0;
+  padding: 12px 14px;
+  background: #111827;
+  color: #F9FAFB;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.modal-article-body pre code,
+.prose pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.modal-article-body a,
+.prose a {
+  color: #111827;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

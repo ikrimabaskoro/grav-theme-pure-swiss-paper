@@ -1,0 +1,22 @@
+{% set visible_pages = pages.children.visible %}
+{% if site.title or visible_pages|length > 0 %}
+<header class="swiss-subpage-header">
+    <nav class="swiss-top-nav" aria-label="Primary Navigation">
+        <a class="swiss-brand-link" href="{{ base_url_relative ?: '/' }}">{{ site.title ?: 'Home' }}</a>
+        {% if visible_pages|length > 0 %}
+        <ul class="swiss-nav-list">
+            {% for p in visible_pages %}
+                {% set is_current = (p.active or p.activeChild) %}
+                <li>
+                    <a class="swiss-nav-link{{ is_current ? ' is-active' : '' }}"
+                       href="{{ p.url }}"
+                       {% if is_current %}aria-current="page"{% endif %}>
+                        {{ p.menu }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </nav>
+</header>
+{% endif %}

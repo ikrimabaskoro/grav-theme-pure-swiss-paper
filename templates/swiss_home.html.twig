@@ -4,22 +4,19 @@
 {% block content %}
 {% set fallback_cfg = theme_config|default({}) %}
 {% set avatar_type = page.header.avatar_type|default(fallback_cfg.avatar_type|default('vector')) %}
-{% set greeting_name = page.header.greeting_name ?? fallback_cfg.greeting_name ?? "Hey — I'm John Doe" %}
-{% set greeting_emoji = page.header.greeting_emoji is defined ? page.header.greeting_emoji : (fallback_cfg.greeting_emoji ?? '👋') %}
-{% set role_subtitle = page.header.role_subtitle ?? fallback_cfg.role_subtitle ?? 'Creative Vibe Coder' %}
-{% set bio_text = page.header.bio_text ?? fallback_cfg.bio_text ?? 'I craft minimalist web interfaces, custom Grav CMS themes, and interactive visual tools. Balancing code and design with a pragmatic, human-centered approach.' %}
+{% set greeting_name = page.header.greeting_name ?? fallback_cfg.greeting_name ?? page.title ?? site.title ?? 'Welcome' %}
+{% set greeting_emoji = page.header.greeting_emoji is defined ? page.header.greeting_emoji : (fallback_cfg.greeting_emoji ?? '') %}
+{% set role_subtitle = page.header.role_subtitle ?? fallback_cfg.role_subtitle ?? '' %}
+{% set bio_text = page.header.bio_text ?? fallback_cfg.bio_text ?? '' %}
 {% set connect_label = page.header.connect_label ?? fallback_cfg.connect_label ?? "Let's connect" %}
 {% set connect_action = page.header.connect_action|default(fallback_cfg.connect_action|default('modal')) %}
-{% set connect_url = page.header.connect_url ?? fallback_cfg.connect_url ?? '' %}
-{% set contact_email = page.header.contact_email ?? fallback_cfg.contact_email ?? 'hello@johndoe.dev' %}
-{% set default_socials = [
-    {'platform': 'github', 'label': 'GitHub', 'url': 'https://github.com'},
-    {'platform': 'x', 'label': 'X', 'url': 'https://x.com'},
-    {'platform': 'linkedin', 'label': 'LinkedIn', 'url': 'https://linkedin.com'},
-    {'platform': 'instagram', 'label': 'Instagram', 'url': 'https://instagram.com'},
-    {'platform': 'email', 'label': 'Email', 'url': 'mailto:' ~ contact_email}
-] %}
-{% set socials = page.header.socials is iterable and page.header.socials|length > 0 ? page.header.socials : (fallback_cfg.socials is iterable and fallback_cfg.socials|length > 0 ? fallback_cfg.socials : default_socials) %}
+{% set connect_url = (page.header.connect_url ?? fallback_cfg.connect_url ?? '')|trim %}
+{% set contact_email = (page.header.contact_email ?? fallback_cfg.contact_email ?? '')|trim %}
+{% set connect_modal_title = page.header.connect_modal_title ?? fallback_cfg.connect_modal_title ?? 'Start a conversation' %}
+{% set connect_modal_intro = page.header.connect_modal_intro ?? fallback_cfg.connect_modal_intro ?? 'Have a project, collaboration, or question in mind? Send a quick note below.' %}
+{% set connect_modal_placeholder = page.header.connect_modal_placeholder ?? fallback_cfg.connect_modal_placeholder ?? 'Tell me a bit about your project, goals, and timeline...' %}
+
+{% set socials = page.header.socials is iterable ? page.header.socials : (fallback_cfg.socials is iterable ? fallback_cfg.socials : []) %}
 
 {% set avatar_url = '' %}
 {% if avatar_type == 'image' %}
@@ -46,11 +43,16 @@
 {% set articles_list = page.header.articles|default([]) %}
 {% set articles_per_page = page.header.articles_per_page|default(3) %}
 
+{% set has_valid_connect = (connect_label != '') and ((connect_action == 'url' and connect_url != '' and connect_url != 'mailto:') or (connect_action != 'url' and contact_email != '')) %}
+
 <main class="paper-canvas"
       data-works-per-page="{{ works_per_page }}"
       data-history-per-page="{{ history_per_page }}"
       data-articles-per-page="{{ articles_per_page }}"
-      data-contact-email="{{ contact_email|e('html_attr') }}">
+      data-contact-email="{{ contact_email|e('html_attr') }}"
+      data-modal-title="{{ connect_modal_title|e('html_attr') }}"
+      data-modal-intro="{{ connect_modal_intro|e('html_attr') }}"
+      data-modal-placeholder="{{ connect_modal_placeholder|e('html_attr') }}">
 
     <div class="layout-grid">
         <!-- LEFT COLUMN (Desktop) / TOP SECTION (Mobile): Profile Hero + Selected Works -->
@@ -77,12 +79,23 @@
                     <p class="hero-bio">{{ bio_text }}</p>
                 {% endif %}
 
+                {% set valid_socials = [] %}
+                {% for soc in socials %}
+                    {% set raw_url = (soc.url ?? '')|trim %}
+                    {% set is_email_platform = (soc.platform == 'email' or (raw_url starts with 'mailto:')) %}
+                    {% if raw_url != '' and raw_url != 'mailto:' %}
+                        {% set valid_socials = valid_socials|merge([soc]) %}
+                    {% elseif is_email_platform and contact_email != '' %}
+                        {% set valid_socials = valid_socials|merge([soc|merge({'url': 'mailto:' ~ contact_email})]) %}
+                    {% endif %}
+                {% endfor %}
+
+                {% if valid_socials|length > 0 or has_valid_connect %}
                 <div class="hero-connect-cluster">
                     <div class="desktop-action-row">
-                        {% if socials is iterable and socials|length > 0 %}
+                        {% if valid_socials|length > 0 %}
                         <nav class="social-row" aria-label="Social Media Links">
-                            {% for soc in socials %}
-                                {% if soc.url %}
+                            {% for soc in valid_socials %}
                                 <a class="social-link"
                                    href="{{ soc.url|e('html_attr') }}"
                                    {% if not (soc.url starts with 'mailto:') %}target="_blank" rel="noopener noreferrer"{% endif %}
@@ -90,13 +103,12 @@
                                    title="{{ soc.label|default(soc.platform)|e('html_attr') }}">
                                     {{ icons.social_icon(soc.platform|default('globe')) }}
                                 </a>
-                                {% endif %}
                             {% endfor %}
                         </nav>
                         {% endif %}
 
-                        {% if connect_label %}
-                            {% if connect_action == 'url' and connect_url %}
+                        {% if has_valid_connect %}
+                            {% if connect_action == 'url' %}
                                 <a href="{{ connect_url|e('html_attr') }}" class="connect-pill desktop-connect-inline" {% if not (connect_url starts with 'mailto:' or connect_url starts with '#') %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ connect_label }}</a>
                             {% else %}
                                 <button type="button" class="connect-pill desktop-connect-inline js-open-connect">{{ connect_label }}</button>
@@ -104,9 +116,11 @@
                         {% endif %}
                     </div>
                 </div>
+                {% endif %}
             </header>
 
             <!-- Selected Works Section -->
+            {% if works_list|length > 0 %}
             <section class="section-block" aria-labelledby="selected-works-heading">
                 <div class="section-header-row">
                     <h2 class="section-heading" id="selected-works-heading">{{ page.header.works_title|default('Selected Works') }}</h2>
@@ -126,7 +140,7 @@
                 <div class="works-grid" id="worksGrid">
                     {% for work in works_list %}
                     {% set w_img = (work.image and page.media[work.image]) ? page.media[work.image].url : '' %}
-                    {% set w_style = work.thumb_style|default(w_img ? 'image' : 'jakarta_noir') %}
+                    {% set w_style = work.thumb_style|default(w_img ? 'image' : 'editorial_grid') %}
                     <article class="work-card js-work-card"
                              tabindex="0"
                              role="button"
@@ -150,11 +164,13 @@
                     {% endfor %}
                 </div>
             </section>
+            {% endif %}
         </div>
 
         <!-- RIGHT COLUMN (Desktop) / BOTTOM SECTION (Mobile): Work History + Latest Articles -->
         <div class="col-right">
             <!-- Work History Section -->
+            {% if history_list|length > 0 %}
             <section class="section-block" aria-labelledby="work-history-heading">
                 <div class="section-header-row">
                     <h2 class="section-heading" id="work-history-heading">{{ page.header.history_title|default('Work History') }}</h2>
@@ -203,11 +219,12 @@
                 </div>
                 {% endif %}
             </section>
+            {% endif %}
 
             <!-- Latest Articles Blog Section -->
             {% set combined_articles = [] %}
             {% if page.header.use_child_pages|default(true) %}
-                {% for child in page.children.visible.order('date', 'desc') %}
+                {% for child in page.children.published.ofType('item').order('date', 'desc') %}
                     {% set c_img = '' %}
                     {% if child.header.cover_image and child.media[child.header.cover_image] %}
                         {% set c_img = child.media[child.header.cover_image].url %}
@@ -222,7 +239,7 @@
                         'summary': child.header.summary|default(child.summary(140)|striptags),
                         'cover_style': c_img ? 'image' : 'light_swiss',
                         'image_url': c_img,
-                        'body': child.content|striptags,
+                        'body_html': child.content,
                         'page_url': child.url
                     }]) %}
                 {% endfor %}
@@ -231,6 +248,7 @@
             {% for art in articles_list %}
                 {% set a_img = (art.image and page.media[art.image]) ? page.media[art.image].url : '' %}
                 {% set a_style = art.cover_style|default(a_img ? 'image' : 'light_swiss') %}
+                {% set raw_md = art.body|default(art.summary|default('')) %}
                 {% set combined_articles = combined_articles|merge([{
                     'title': art.title,
                     'date': art.date|default(''),
@@ -239,13 +257,14 @@
                     'summary': art.summary|default(''),
                     'cover_style': a_style,
                     'image_url': a_img,
-                    'body': art.body|default(art.summary|default('')),
+                    'body_html': raw_md|markdown,
                     'page_url': ''
                 }]) %}
             {% endfor %}
 
             {% set articles_total_pages = (combined_articles|length > 0) ? ((combined_articles|length / articles_per_page)|round(0, 'ceil')) : 1 %}
 
+            {% if combined_articles|length > 0 %}
             <section class="section-block" aria-labelledby="latest-articles-heading">
                 <div class="section-header-row">
                     <h2 class="section-heading" id="latest-articles-heading">{{ page.header.articles_title|default('Latest Articles') }}</h2>
@@ -261,7 +280,6 @@
                              data-date="{{ art.date|e('html_attr') }}"
                              data-read-time="{{ art.read_time|e('html_attr') }}"
                              data-category="{{ art.category|e('html_attr') }}"
-                             data-body="{{ art.body|e('html_attr') }}"
                              data-page-url="{{ art.page_url|e('html_attr') }}"
                              {% if loop.index0 >= articles_per_page %}style="display:none;"{% endif %}>
                         <div class="article-thumb">
@@ -271,6 +289,7 @@
                             <h3 class="article-headline">{{ art.title }}</h3>
                             <p class="article-summary">{{ art.summary }}</p>
                         </div>
+                        <template class="js-article-body-tpl">{{ art.body_html|raw }}</template>
                     </article>
                     {% endfor %}
                 </div>
@@ -285,20 +304,21 @@
                 </nav>
                 {% endif %}
             </section>
+            {% endif %}
         </div>
     </div>
 
     <!-- Mobile Bottom CTA -->
-    {% if connect_label or contact_email %}
+    {% if has_valid_connect or contact_email != '' %}
     <div class="mobile-bottom-cta">
-        {% if connect_label %}
-            {% if connect_action == 'url' and connect_url %}
+        {% if has_valid_connect %}
+            {% if connect_action == 'url' %}
                 <a href="{{ connect_url|e('html_attr') }}" class="connect-pill" {% if not (connect_url starts with 'mailto:' or connect_url starts with '#') %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ connect_label }}</a>
             {% else %}
                 <button type="button" class="connect-pill js-open-connect">{{ connect_label }}</button>
             {% endif %}
         {% endif %}
-        {% if contact_email %}
+        {% if contact_email != '' %}
             <button type="button" class="email-copy-link js-copy-email" data-email="{{ contact_email|e('html_attr') }}">{{ contact_email }}</button>
         {% endif %}
     </div>

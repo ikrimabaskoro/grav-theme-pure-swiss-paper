@@ -19,7 +19,7 @@ form:
               label: 'Avatar Display Mode'
               default: 'vector'
               options:
-                vector: 'Built-in Monochrome Vector Avatar'
+                vector: 'Built-in Monochrome Vector Avatar (Freepik)'
                 image: 'Page Media Photo (select file below)'
 
             header.avatar_file:
@@ -34,26 +34,23 @@ form:
             header.greeting_name:
               type: text
               label: 'Display Heading'
-              default: "Hey — I'm John Doe"
-              placeholder: "Hey — I'm John Doe"
+              placeholder: "Hey — I'm Alex Morgan"
 
             header.greeting_emoji:
               type: text
               label: 'Greeting Emoji'
-              default: '👋'
               placeholder: '👋'
 
             header.role_subtitle:
               type: text
               label: 'Role / Subtitle'
-              default: 'Creative Vibe Coder'
-              placeholder: 'Creative Vibe Coder'
+              placeholder: 'Independent Designer & Developer'
 
             header.bio_text:
               type: textarea
               label: 'Short Bio Description'
               rows: 4
-              default: 'I craft minimalist web interfaces, custom Grav CMS themes, and interactive visual tools. Balancing code and design with a pragmatic, human-centered approach.'
+              placeholder: 'Write a short, human introduction about your work and focus.'
 
             header.connect_label:
               type: text
@@ -66,7 +63,7 @@ form:
               label: 'Connect Button Action'
               default: 'modal'
               options:
-                modal: 'Open Interactive Brief Modal'
+                modal: 'Open Interactive Brief Modal (requires Contact Email below)'
                 url: 'Open External URL / Mailto'
 
             header.connect_url:
@@ -77,8 +74,27 @@ form:
             header.contact_email:
               type: text
               label: 'Direct Contact Email (for Inquiry Modal & Mobile CTA)'
-              default: 'hello@johndoe.dev'
-              placeholder: 'hello@johndoe.dev'
+              placeholder: 'you@yourdomain.com'
+              description: 'Leave empty to hide the inquiry modal form and copy-email button.'
+
+            header.connect_modal_title:
+              type: text
+              label: 'Inquiry Modal Heading'
+              default: 'Start a conversation'
+              placeholder: 'Start a conversation'
+
+            header.connect_modal_intro:
+              type: textarea
+              label: 'Inquiry Modal Intro Text'
+              rows: 2
+              default: 'Have a project, collaboration, or question in mind? Send a quick note below.'
+              placeholder: 'Have a project, collaboration, or question in mind? Send a quick note below.'
+
+            header.connect_modal_placeholder:
+              type: text
+              label: 'Inquiry Message Placeholder'
+              default: 'Tell me a bit about your project, goals, and timeline...'
+              placeholder: 'Tell me a bit about your project, goals, and timeline...'
 
             header.socials:
               type: list
@@ -135,7 +151,7 @@ form:
                 .subtitle:
                   type: text
                   label: 'Short Subtitle'
-                  placeholder: 'Creative Blog & Bento Portfolio'
+                  placeholder: 'Editorial Design System & Portfolio'
                 .year:
                   type: text
                   label: 'Year'
@@ -147,15 +163,15 @@ form:
                 .thumb_style:
                   type: select
                   label: 'Thumbnail Preview Mode'
-                  default: 'image'
+                  default: 'editorial_grid'
                   options:
+                    editorial_grid: 'Built-in Swiss Editorial Mini UI (Default)'
                     image: 'Uploaded Page Image'
                     jakarta_noir: 'Built-in Obsidian Bento Mini UI'
                     suite_qloud: 'Built-in Cloud Storefront Mini UI'
                     grav_arch: 'Built-in Grav Architecture Mini UI'
                     mourent: 'Built-in Mobility App Mini UI'
                     suitelab: 'Built-in AI Studio Mini UI'
-                    editorial_grid: 'Built-in Swiss Editorial Mini UI'
                 .image:
                   type: filepicker
                   label: 'Project Thumbnail Image (when Thumbnail Mode = Uploaded Page Image)'
@@ -286,11 +302,11 @@ form:
                 .cover_style:
                   type: select
                   label: 'Cover Thumbnail Mode'
-                  default: 'image'
+                  default: 'light_swiss'
                   options:
+                    light_swiss: 'Built-in Swiss Typography Cover'
                     image: 'Uploaded Page Image'
                     dark_grid: 'Built-in Obsidian Grid Cover'
-                    light_swiss: 'Built-in Swiss Typography Cover'
                     blue_cloud: 'Built-in Cloud Blueprint Cover'
                     terminal_code: 'Built-in Terminal Code Cover'
                     warm_paper: 'Built-in Warm Editorial Cover'
@@ -303,4 +319,4 @@ form:
                     - image/*
                 .body:
                   type: markdown
-                  label: 'Full Article Body (Markdown / Paragraphs for Reader Modal)'
+                  label: 'Full Article Body (Markdown supported in Reader Modal)'

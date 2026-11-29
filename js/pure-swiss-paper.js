@@ -5,7 +5,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const worksPerPage = Math.max(1, parseInt(canvas.getAttribute('data-works-per-page') || '2', 10));
     const historyPerPage = Math.max(1, parseInt(canvas.getAttribute('data-history-per-page') || '3', 10));
     const articlesPerPage = Math.max(1, parseInt(canvas.getAttribute('data-articles-per-page') || '3', 10));
-    const defaultContactEmail = canvas.getAttribute('data-contact-email') || 'hello@johndoe.dev';
+    const defaultContactEmail = (canvas.getAttribute('data-contact-email') || '').trim();
+    const modalHeadingText = (canvas.getAttribute('data-modal-title') || 'Start a conversation').trim();
+    const modalIntroText = (canvas.getAttribute('data-modal-intro') || '').trim();
+    const modalBriefPlaceholder = (canvas.getAttribute('data-modal-placeholder') || 'Tell me a bit about your project, goals, and timeline...').trim();
 
     const toastPill = document.getElementById('toastPill');
     let toastTimer;
@@ -176,6 +179,35 @@ document.addEventListener('DOMContentLoaded', () => {
         modalBackdrop.setAttribute('aria-hidden', 'true');
     }
 
+    function sanitizeRenderedFragment(rawFragment) {
+        const blockedTags = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'FORM', 'INPUT', 'TEXTAREA', 'BUTTON']);
+        const walker = document.createTreeWalker(rawFragment, NodeFilter.SHOW_ELEMENT);
+        const toRemove = [];
+        while (walker.nextNode()) {
+            const el = walker.currentNode;
+            if (blockedTags.has(el.tagName)) {
+                toRemove.push(el);
+                continue;
+            }
+            Array.from(el.attributes).forEach(attr => {
+                const name = attr.name.toLowerCase();
+                const val = attr.value.trim().toLowerCase();
+                if (name.startsWith('on') || ((name === 'href' || name === 'src') && val.startsWith('javascript:'))) {
+                    el.removeAttribute(attr.name);
+                }
+            });
+            if (el.tagName === 'A' && el.getAttribute('href')) {
+                const href = el.getAttribute('href').trim();
+                if (/^https?:\/\//i.test(href)) {
+                    el.setAttribute('target', '_blank');
+                    el.setAttribute('rel', 'noopener noreferrer');
+                }
+            }
+        }
+        toRemove.forEach(el => el.remove());
+        return rawFragment;
+    }
+
     if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
     if (modalBackdrop) {
         modalBackdrop.addEventListener('click', (e) => {
@@ -248,8 +280,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const date = card.getAttribute('data-date') || '';
             const readTime = card.getAttribute('data-read-time') || '';
             const category = card.getAttribute('data-category') || 'Editorial';
-            const body = card.getAttribute('data-body') || '';
             const pageUrl = card.getAttribute('data-page-url') || '';
+            const bodyTpl = card.querySelector('.js-article-body-tpl');
 
             const frag = document.createDocumentFragment();
             const h3 = document.createElement('h3');
@@ -259,11 +291,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const bodyWrap = document.createElement('div');
             bodyWrap.className = 'modal-article-body';
-            body.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).forEach(paragraph => {
-                const pEl = document.createElement('p');
-                pEl.textContent = paragraph;
-                bodyWrap.appendChild(pEl);
-            });
+            if (bodyTpl && bodyTpl.content) {
+                const cloned = sanitizeRenderedFragment(bodyTpl.content.cloneNode(true));
+                bodyWrap.appendChild(cloned);
+            }
             frag.appendChild(bodyWrap);
 
             if (pageUrl) {
@@ -289,17 +320,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.querySelectorAll('.js-open-connect').forEach(btn => {
         btn.addEventListener('click', () => {
+            if (!defaultContactEmail) return;
+
             const frag = document.createDocumentFragment();
 
             const h3 = document.createElement('h3');
             h3.className = 'modal-title';
-            h3.textContent = 'Start a conversation';
+            h3.textContent = modalHeadingText;
             frag.appendChild(h3);
 
-            const desc = document.createElement('p');
-            desc.className = 'modal-text';
-            desc.textContent = 'Looking for a minimalist web interface, custom Grav CMS theme, or visual system? Drop a quick note below.';
-            frag.appendChild(desc);
+            if (modalIntroText) {
+                const desc = document.createElement('p');
+                desc.className = 'modal-text';
+                desc.textContent = modalIntroText;
+                frag.appendChild(desc);
+            }
 
             const form = document.createElement('form');
 
@@ -331,11 +366,11 @@ document.addEventListener('DOMContentLoaded', () => {
             grp3.className = 'form-group';
             const lbl3 = document.createElement('label');
             lbl3.className = 'form-label';
-            lbl3.textContent = 'Project Brief';
+            lbl3.textContent = 'Message';
             const txt3 = document.createElement('textarea');
             txt3.className = 'form-control';
             txt3.rows = 3;
-            txt3.placeholder = 'Tell me about your idea and timeline...';
+            txt3.placeholder = modalBriefPlaceholder;
             txt3.required = true;
             grp3.append(lbl3, txt3);
 
@@ -347,11 +382,14 @@ document.addEventListener('DOMContentLoaded', () => {
             form.append(grp1, grp2, grp3, submitBtn);
             form.addEventListener('submit', (e) => {
                 e.preventDefault();
-                const subject = encodeURIComponent(`Project Inquiry from ${inp1.value.trim()}`);
-                const body = encodeURIComponent(`Name: ${inp1.value.trim()}\nEmail: ${inp2.value.trim()}\n\n${txt3.value.trim()}`);
+                const subject = encodeURIComponent(`Inquiry from ${inp1.value.trim()}`);
+                const body = encodeURIComponent(`Name: ${inp1.value.trim()}
+Email: ${inp2.value.trim()}
+
+${txt3.value.trim()}`);
                 window.location.href = `mailto:${defaultContactEmail}?subject=${subject}&body=${body}`;
                 closeModal();
-                showToast('Opening email client with your brief...');
+                showToast('Opening email client with your message...');
             });
 
             frag.appendChild(form);
@@ -361,7 +399,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.querySelectorAll('.js-copy-email').forEach(btn => {
         btn.addEventListener('click', () => {
-            const email = btn.getAttribute('data-email') || defaultContactEmail;
+            const email = (btn.getAttribute('data-email') || defaultContactEmail).trim();
+            if (!email) return;
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(email).then(() => {
                     showToast(`Copied ${email}`);

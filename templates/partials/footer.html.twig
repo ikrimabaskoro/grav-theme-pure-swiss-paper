@@ -1,8 +1,23 @@
-{% set copyright_line = theme_config.copyright_text is defined ? theme_config.copyright_text : '© 2026 John Doe. All rights reserved.' %}
-{% set powered_line = theme_config.powered_by_text is defined ? theme_config.powered_by_text : 'Powered by Grav CMS · Pure Swiss Paper' %}
+{% set theme_cfg = config.themes['pure-swiss-paper']|default(theme_config|default({})) %}
+{% set current_year = 'now'|date('Y') %}
+{% set site_name = site.title|default('') %}
+{% set default_copyright = site_name ? ('© ' ~ current_year ~ ' ' ~ site_name ~ '.') : '' %}
+{% set raw_copyright = (theme_cfg.copyright_text is defined and theme_cfg.copyright_text is not null) ? theme_cfg.copyright_text : default_copyright %}
+{% set raw_powered = theme_cfg.powered_by_text|default('') %}
+{% set footer_tokens = {
+    '{year}': current_year,
+    '{{year}}': current_year,
+    '<Year>': current_year,
+    '<year>': current_year,
+    '{site_title}': site_name,
+    '{{site_title}}': site_name,
+    '<Site Title>': site_name
+} %}
+{% set copyright_line = raw_copyright|replace(footer_tokens) %}
+{% set powered_line = raw_powered|replace(footer_tokens) %}
 {% if copyright_line or powered_line %}
 <footer class="site-footer">
-    {% if copyright_line %}<p class="footer-line">{{ copyright_line }}</p>{% endif %}
-    {% if powered_line %}<p class="footer-line">{{ powered_line }}</p>{% endif %}
+    {% if copyright_line %}<p class="footer-line">{{ copyright_line|raw }}</p>{% endif %}
+    {% if powered_line %}<p class="footer-line">{{ powered_line|raw }}</p>{% endif %}
 </footer>
 {% endif %}
