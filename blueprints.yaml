@@ -1,7 +1,7 @@
 name: Pure Swiss Paper
 slug: pure-swiss-paper
 type: theme
-version: 1.0.1
+version: 1.0.2
 description: Minimalist-clean Pure Swiss Paper single-page portfolio and blogging theme for Creative Vibe Coders on Grav CMS
 icon: user-circle
 author:
@@ -14,10 +14,9 @@ bugs: https://github.com/ikrimabaskoro/grav-theme-pure-swiss-paper/issues
 license: MIT
 compatibility:
   grav:
-    - '1.7'
     - '2.0'
 dependencies:
-  - { name: grav, version: ">=1.7.8" }
+  - { name: grav, version: ">=2.0.0" }
 
 form:
   validation: loose

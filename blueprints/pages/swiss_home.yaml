@@ -19,7 +19,7 @@ form:
               label: 'Avatar Display Mode'
               default: 'vector'
               options:
-                vector: 'Built-in Monochrome Vector Avatar (Freepik)'
+                vector: 'Built-in Monochrome Portrait Avatar'
                 image: 'Page Media Photo (select file below)'
 
             header.avatar_file:

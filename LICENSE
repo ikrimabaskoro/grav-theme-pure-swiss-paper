@@ -21,16 +21,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
-Third-Party Assets & Fonts Notices
+Third-Party Fonts Notice
 -------------------------------------------------------------------------------
 
-1. Inter Typeface (fonts/swiss-paper-sans-*.woff2)
-   Copyright (c) 2020 The Inter Project Authors (https://github.com/rsms/inter)
-   Licensed under the SIL Open Font License, Version 1.1.
-   Full license text is included in fonts/OFL.txt.
+Inter Typeface (fonts/swiss-paper-sans-*.woff2)
+Copyright (c) 2020 The Inter Project Authors (https://github.com/rsms/inter)
+Licensed under the SIL Open Font License, Version 1.1.
+Full license text is included in fonts/OFL.txt.
 
-2. Default Monochrome Avatar Illustration (images/avatar-default.png)
-   Designed by Freepik / Magnific (https://www.freepik.com).
-   Redistributed in flattened raster PNG format without original editable
-   source files (AI, PSD, SVG) in accordance with the Freepik Free License
-   terms requiring attribution to Freepik.

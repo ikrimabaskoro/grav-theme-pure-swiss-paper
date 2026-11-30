@@ -10,7 +10,7 @@ bio_text: 'I craft minimalist web interfaces, custom Grav CMS themes, and intera
 connect_label: "Let's connect"
 connect_action: 'modal'
 connect_url: ''
-contact_email: 'hello@johndoe.dev'
+contact_email: 'hello@example.com'
 socials:
   - platform: github
     label: 'GitHub'
@@ -26,7 +26,7 @@ socials:
     url: 'https://instagram.com'
   - platform: email
     label: 'Email'
-    url: 'mailto:hello@johndoe.dev'
+    url: 'mailto:hello@example.com'
 works_title: 'Selected Works'
 works_per_page: 2
 works:

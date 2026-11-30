@@ -1,3 +1,11 @@
+# v1.0.2
+## 11/30/2026
+
+1. [](#improved)
+    * Set theme compatibility and dependency requirements exclusively to **Grav 2.0** (`>=2.0.0`) in `blueprints.yaml` and `README.md`.
+    * Replace `images/avatar-default.png` with custom original monochrome line-art portrait artwork and remove third-party Freepik/Magnific attribution notices from `LICENSE`, `README.md`, and `blueprints/pages/swiss_home.yaml`.
+    * Replace `hello@johndoe.dev` with `hello@example.com` in `demo-pages/01.home/swiss_home.md`.
+
 # v1.0.1
 ## 11/29/2026
 

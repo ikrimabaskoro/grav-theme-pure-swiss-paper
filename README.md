@@ -1,6 +1,6 @@
 # Pure Swiss Paper Theme for Grav CMS
 
-A responsive, minimalist-clean, ultra-crisp personal portfolio and blogging theme built for **Creative Vibe Coders**, designers, and independent developers on **Grav CMS 1.7 / 2.0**.
+A responsive, minimalist-clean, ultra-crisp personal portfolio and blogging theme built for **Creative Vibe Coders**, designers, and independent developers on **Grav CMS 2.0**.
 
 ![Pure Swiss Paper Preview](screenshot.jpg)
 
@@ -31,7 +31,7 @@ A responsive, minimalist-clean, ultra-crisp personal portfolio and blogging them
 
 ## Requirements
 
-- **Grav CMS**: `1.7.8` or higher (compatible with **Grav 1.7** and **Grav 2.0**)
+- **Grav CMS**: `2.0.0` or higher (**Grav 2.0+**)
 - **PHP**: `7.4` or `8.x`
 - **Plugins**: [Admin Panel](https://github.com/getgrav/grav-plugin-admin) (recommended for visual tab editing)
 
@@ -150,7 +150,7 @@ pure-swiss-paper/
 │   ├── OFL.txt                   # SIL Open Font License 1.1 text for Inter
 │   └── swiss-paper-sans-*.woff2  # Self-hosted Inter font weights (400–800)
 ├── images/
-│   ├── avatar-default.png        # Built-in monochrome raster avatar (Freepik / Magnific)
+│   ├── avatar-default.png        # Built-in monochrome portrait avatar
 │   ├── favicon.png               # Fallback theme favicon (PNG)
 │   └── favicon.svg               # Fallback theme favicon (SVG)
 ├── js/
@@ -180,6 +180,6 @@ pure-swiss-paper/
 ## Credits & License
 
 - **Author**: [Ikrima Baskoro](https://ikrimabaskoro.my.id)
-- **Default Vector Avatar (`images/avatar-default.png`)**: Monochrome illustration designed by [Freepik](https://www.freepik.com) (Magnific). Redistributed in flattened raster PNG format (without original AI, PSD, or SVG source files) under the Freepik Free License with attribution to Freepik.
+- **Default Portrait Avatar (`images/avatar-default.png`)**: Original monochrome line-art avatar included with the theme under the [MIT License](LICENSE).
 - **Typography (`fonts/swiss-paper-sans-*.woff2`)**: Self-hosted **Inter** typeface licensed under the [SIL Open Font License (OFL 1.1)](fonts/OFL.txt) — full license text included in `fonts/OFL.txt`.
 - **Theme License**: Released under the [MIT License](LICENSE).
