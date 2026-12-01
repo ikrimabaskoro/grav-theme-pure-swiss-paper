@@ -1,8 +1,29 @@
+# v1.1.0
+## 12/01/2026
+
+1. [](#new)
+    * Add `work_item` template (`templates/work_item.html.twig`, `templates/partials/work_detail.html.twig`) and `blueprints/pages/work_item.yaml` with dedicated portfolio metadata fields (`category`, `custom_category`, `tools`, `duration`, `client`, `platform`, `download_url`, `live_url`, `year`, `cover_image`, `gallery_media`, `subtitle`, `tags`, `seo_description`) and inline SVG spec icons.
+    * Add multi-item media slider and fullscreen Lightbox Pop-Up (`templates/partials/work_detail.html.twig`, `js/pure-swiss-paper.js`, `css/pure-swiss-paper.css`) supporting uploaded images, local MP4/WebM/MOV videos, and external YouTube (standard, `youtu.be`, Shorts, embed) and Vimeo video embeds with thumbnail navigation, slide counter (`1 / N`), touch swipe, and keyboard controls.
+    * Add `showcase` template (`templates/showcase.html.twig`) and `blueprints/pages/showcase.yaml` with category filter pills, URL `?tag=` query filtering (`#tag` active filter bar), and configurable display modes (`work` 3-column grid vs `article` horizontal list).
+    * Add interactive `#tag` keyword pills on `work_item`, `item`, and the Article Reader Modal that link directly to filtered `/works?tag=...` and `/blog?tag=...` views.
+    * Add category-matched **Related Works** and **Related Articles** (`More in {Category}`) 3-column sections at the bottom of `work_item` and `item` detail pages.
+    * Add dedicated SEO head partials (`templates/partials/work_seo_head.html.twig` and `templates/partials/article_seo_head.html.twig`) generating canonical URLs, meta descriptions, dynamic keywords, Open Graph / Twitter Card tags, and JSON-LD Schema.org structured data (`CreativeWork`, `BlogPosting`, and `BreadcrumbList`).
+    * Add **View More** links to **Selected Works** (bottom-right) and **Latest Articles** (top-right) on `swiss_home`, with configurable labels and destination URLs in `blueprints/pages/swiss_home.yaml`.
+    * Add destination URL field (`url`) to manual **Latest Articles** items on `swiss_home`, surface child `/works` items into Selected Works and child `/blog` `item` pages into Latest Articles, and optionally merge manual Home entries into `/works` and `/blog` Showcase pages (`include_home_items`).
+    * Bundle complete multi-page demo content in `demo-pages/02.works/` (`showcase.md` + 6 sample `work_item` projects) and `demo-pages/03.blog/` (`showcase.md` + 6 sample `item` articles) alongside `demo-pages/01.home/`.
+2. [](#improved)
+    * Redesign `work_item` detail layout into a clean single-column header and centered media slider paired below with a 2-column split (left: structured metadata spec card & action buttons; right: project lead, prose description & `#tag` pills).
+    * Enhance global subpage top navigation (`templates/partials/nav.html.twig`) with the circular site avatar synced from `swiss_home`, active route states (`is-active`, `aria-current="page"`), and a unified `.swiss-subpage-shell` (`min-height: 100vh`) layout locking header and footer spacing across all subpages.
+    * Add inline category badges to **Selected Works** and **Latest Articles** cards on `swiss_home`, render 3 uniform cards per row on `/works` (`aspect-ratio: 16 / 10.5`), and display cover image previews inside both the Selected Works Modal and Article Reader Modal.
+    * Expand `blueprints/pages/item.yaml` and `templates/item.html.twig` with `custom_category`, `subtitle` lead paragraph, `cover_caption` (SEO alt text & figcaption), `author_name`, and Schema.org `BlogPosting` microdata.
+    * Open `Visit Project →` in the same browser tab (`_self`) to match `Open Full Article Page →` behavior, and replace Twig 3-only `is string` checks with `is not iterable` for full Twig 2.x compatibility.
+
 # v1.0.2
 ## 11/30/2026
 
 1. [](#improved)
     * Set theme compatibility and dependency requirements exclusively to **Grav 2.0** (`>=2.0.0`) in `blueprints.yaml` and `README.md`.
+    * Rename child blog card summary field from `header.summary` to `header.card_summary` in `blueprints/pages/item.yaml` and evaluate `child.summary(140)` lazily in `templates/swiss_home.html.twig` to avoid colliding with Grav's reserved `summary` page header.
     * Replace `images/avatar-default.png` with custom original monochrome line-art portrait artwork and remove third-party Freepik/Magnific attribution notices from `LICENSE`, `README.md`, and `blueprints/pages/swiss_home.yaml`.
     * Replace `hello@johndoe.dev` with `hello@example.com` in `demo-pages/01.home/swiss_home.md`.
 

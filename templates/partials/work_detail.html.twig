@@ -1,0 +1,452 @@
+{% import 'partials/icons.html.twig' as icons %}
+
+{% set cat_label = (page.header.custom_category|default('')|trim) ?: (page.header.category|default('')|trim) %}
+{% set tools_val = (page.header.tools|default(page.header.stack|default('')))|trim %}
+{% set duration_val = (page.header.duration|default(''))|trim %}
+{% set client_val = (page.header.client|default(''))|trim %}
+{% set platform_val = (page.header.platform|default(''))|trim %}
+{% set download_url = (page.header.download_url|default(''))|trim %}
+{% set live_url = (page.header.live_url|default(''))|trim %}
+{% set year_val = (page.header.year|default(''))|trim %}
+
+{# Collect Tags / Keywords from taxonomy.tag, header.tags, and header.keywords #}
+{% set work_tags = [] %}
+{% if page.taxonomy.tag is iterable %}
+    {% for t in page.taxonomy.tag %}
+        {% set clean_t = t|trim %}
+        {% if clean_t and clean_t not in work_tags %}
+            {% set work_tags = work_tags|merge([clean_t]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{% if page.header.tags is defined and page.header.tags %}
+    {% set raw_tags = page.header.tags is iterable ? page.header.tags : page.header.tags|split(',') %}
+    {% for t in raw_tags %}
+        {% set clean_t = t|trim %}
+        {% if clean_t and clean_t not in work_tags %}
+            {% set work_tags = work_tags|merge([clean_t]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{% if page.header.keywords is defined and page.header.keywords %}
+    {% set raw_kw = page.header.keywords is iterable ? page.header.keywords : page.header.keywords|split(',') %}
+    {% for k in raw_kw %}
+        {% set clean_k = k|trim %}
+        {% if clean_k and clean_k not in work_tags %}
+            {% set work_tags = work_tags|merge([clean_k]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+{# Build Unified Multi-Item Media List (Images + Local Videos + YouTube/Vimeo URLs) #}
+{% set media_slides = [] %}
+{% set used_filenames = [] %}
+{% set video_exts = ['mp4', 'webm', 'mov', 'm4v', 'ogv'] %}
+
+{# A. Custom ordered gallery_media items from Admin Blueprint (if configured) #}
+{% if page.header.gallery_media is iterable %}
+    {% for gm in page.header.gallery_media %}
+        {% set gm_file = (gm.file|default(''))|trim %}
+        {% set gm_vurl = (gm.video_url|default(''))|trim %}
+        {% set gm_poster_file = (gm.poster|default(''))|trim %}
+        {% set gm_caption = (gm.caption|default(''))|trim %}
+        {% set poster_url = (gm_poster_file and page.media[gm_poster_file]) ? page.media[gm_poster_file].url : '' %}
+        {% if gm_poster_file %}{% set used_filenames = used_filenames|merge([gm_poster_file]) %}{% endif %}
+
+        {% if gm_file and page.media[gm_file] %}
+            {% set m_obj = page.media[gm_file] %}
+            {% set ext = gm_file|split('.')|last|lower %}
+            {% set is_vid = (ext in video_exts) %}
+            {% set media_slides = media_slides|merge([{
+                'kind': is_vid ? 'video_file' : 'image',
+                'src': m_obj.url,
+                'thumb': is_vid ? poster_url : m_obj.url,
+                'embed_url': '',
+                'caption': gm_caption ?: page.title
+            }]) %}
+            {% set used_filenames = used_filenames|merge([gm_file]) %}
+        {% elseif gm_vurl %}
+            {% set v_kind = 'video_file' %}
+            {% set embed_src = gm_vurl %}
+            {% set auto_thumb = poster_url %}
+            {% if 'youtu.be/' in gm_vurl %}
+                {% set yt_id = gm_vurl|split('youtu.be/')|last|split('?')|first|split('&')|first|split('/')|first %}
+                {% set v_kind = 'youtube' %}
+                {% set embed_src = 'https://www.youtube.com/embed/' ~ yt_id ~ '?autoplay=1&rel=0' %}
+                {% if not auto_thumb %}{% set auto_thumb = 'https://i.ytimg.com/vi/' ~ yt_id ~ '/hqdefault.jpg' %}{% endif %}
+            {% elseif 'youtube.com/watch' in gm_vurl and 'v=' in gm_vurl %}
+                {% set yt_id = gm_vurl|split('v=')|last|split('&')|first|split('#')|first %}
+                {% set v_kind = 'youtube' %}
+                {% set embed_src = 'https://www.youtube.com/embed/' ~ yt_id ~ '?autoplay=1&rel=0' %}
+                {% if not auto_thumb %}{% set auto_thumb = 'https://i.ytimg.com/vi/' ~ yt_id ~ '/hqdefault.jpg' %}{% endif %}
+            {% elseif 'youtube.com/shorts/' in gm_vurl %}
+                {% set yt_id = gm_vurl|split('youtube.com/shorts/')|last|split('?')|first|split('/')|first %}
+                {% set v_kind = 'youtube' %}
+                {% set embed_src = 'https://www.youtube.com/embed/' ~ yt_id ~ '?autoplay=1&rel=0' %}
+                {% if not auto_thumb %}{% set auto_thumb = 'https://i.ytimg.com/vi/' ~ yt_id ~ '/hqdefault.jpg' %}{% endif %}
+            {% elseif 'youtube.com/embed/' in gm_vurl %}
+                {% set yt_id = gm_vurl|split('youtube.com/embed/')|last|split('?')|first|split('/')|first %}
+                {% set v_kind = 'youtube' %}
+                {% set embed_src = 'https://www.youtube.com/embed/' ~ yt_id ~ '?autoplay=1&rel=0' %}
+                {% if not auto_thumb %}{% set auto_thumb = 'https://i.ytimg.com/vi/' ~ yt_id ~ '/hqdefault.jpg' %}{% endif %}
+            {% elseif 'vimeo.com/' in gm_vurl %}
+                {% set vm_id = gm_vurl|split('vimeo.com/')|last|split('?')|first|split('/')|last %}
+                {% set v_kind = 'vimeo' %}
+                {% set embed_src = 'https://player.vimeo.com/video/' ~ vm_id ~ '?autoplay=1' %}
+            {% endif %}
+            {% set media_slides = media_slides|merge([{
+                'kind': v_kind,
+                'src': gm_vurl,
+                'thumb': auto_thumb,
+                'embed_url': embed_src,
+                'caption': gm_caption ?: page.title
+            }]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+{# B. Primary Cover Image first (if set and not already added) #}
+{% set cover_file = (page.header.cover_image ?? page.header.thumbnail ?? page.header.image)|trim %}
+{% if cover_file and page.media[cover_file] and (cover_file not in used_filenames) %}
+    {% set c_ext = cover_file|split('.')|last|lower %}
+    {% set c_is_vid = (c_ext in video_exts) %}
+    {% set media_slides = media_slides|merge([{
+        'kind': c_is_vid ? 'video_file' : 'image',
+        'src': page.media[cover_file].url,
+        'thumb': c_is_vid ? '' : page.media[cover_file].url,
+        'embed_url': '',
+        'caption': page.title
+    }]) %}
+    {% set used_filenames = used_filenames|merge([cover_file]) %}
+{% endif %}
+
+{# C. Auto-include all remaining Page Media Images & Videos uploaded to this page #}
+{% for fname, m_item in page.media.images %}
+    {% if fname not in used_filenames %}
+        {% set media_slides = media_slides|merge([{
+            'kind': 'image',
+            'src': m_item.url,
+            'thumb': m_item.url,
+            'embed_url': '',
+            'caption': page.title
+        }]) %}
+        {% set used_filenames = used_filenames|merge([fname]) %}
+    {% endif %}
+{% endfor %}
+
+{% for fname, v_item in page.media.videos %}
+    {% if fname not in used_filenames %}
+        {% set media_slides = media_slides|merge([{
+            'kind': 'video_file',
+            'src': v_item.url,
+            'thumb': '',
+            'embed_url': '',
+            'caption': page.title
+        }]) %}
+        {% set used_filenames = used_filenames|merge([fname]) %}
+    {% endif %}
+{% endfor %}
+
+{% set has_left_meta = (cat_label or tools_val or duration_val or client_val or platform_val or live_url or download_url) %}
+
+<div class="swiss-subpage-shell">
+    {% include 'partials/nav.html.twig' %}
+
+    <main class="swiss-subpage-body swiss-work-single-wrap">
+        <article class="swiss-work-article" itemscope itemtype="https://schema.org/CreativeWork">
+            <meta itemprop="url" content="{{ page.url(true)|e('html_attr') }}" />
+            {% if cat_label %}<meta itemprop="genre" content="{{ cat_label|e('html_attr') }}" />{% endif %}
+            {% if work_tags|length > 0 %}<meta itemprop="keywords" content="{{ work_tags|join(', ')|e('html_attr') }}" />{% endif %}
+
+            <!-- Top Breadcrumb / Back Navigation -->
+            {% if not page.home %}
+            <nav class="swiss-work-back-row" aria-label="Breadcrumb">
+                <a href="{{ (page.parent and page.parent.routable) ? page.parent.url : (base_url_relative ?: '/') }}" class="subpage-back-link">&larr; Back to {{ (page.parent and page.parent.routable and not page.parent.home) ? page.parent.title : 'Home' }}</a>
+            </nav>
+            {% endif %}
+
+            <!-- Single-Column Article Header -->
+            <header class="swiss-work-single-header">
+                <div class="swiss-article-meta">
+                    {% if cat_label %}
+                        <span class="swiss-article-kicker">{{ cat_label }}</span>
+                    {% endif %}
+                    {% if year_val %}
+                        {% if cat_label %}<span aria-hidden="true">&middot;</span>{% endif %}
+                        <time datetime="{{ year_val|e('html_attr') }}">{{ year_val }}</time>
+                    {% endif %}
+                </div>
+                <h1 class="swiss-article-title" itemprop="name">{{ page.title }}</h1>
+            </header>
+
+            <!-- CENTERED MULTI-ITEM IMAGE & VIDEO SLIDER -->
+            {% if media_slides|length > 0 %}
+            <section class="swiss-media-slider" id="swissWorkSlider" aria-label="Project Media Gallery">
+                <div class="swiss-slider-stage">
+                    {% if media_slides|length > 1 %}
+                        <span class="swiss-slider-counter" id="swissSliderCounter">1 / {{ media_slides|length }}</span>
+                        <button type="button" class="swiss-slider-arrow is-prev" id="swissSliderPrev" aria-label="Previous media">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                        </button>
+                        <button type="button" class="swiss-slider-arrow is-next" id="swissSliderNext" aria-label="Next media">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                        </button>
+                    {% endif %}
+
+                    <div class="swiss-slider-track" id="swissSliderTrack">
+                        {% for slide in media_slides %}
+                        <div class="swiss-slider-slide js-work-slide {{ loop.first ? 'is-active' : '' }}"
+                             data-slide-index="{{ loop.index0 }}"
+                             data-kind="{{ slide.kind|e('html_attr') }}"
+                             data-src="{{ slide.src|e('html_attr') }}"
+                             data-embed-url="{{ slide.embed_url|e('html_attr') }}"
+                             data-caption="{{ slide.caption|e('html_attr') }}"
+                             role="button"
+                             tabindex="0"
+                             aria-label="Open {{ slide.kind == 'image' ? 'image' : 'video' }} in pop-up view ({{ loop.index }} of {{ media_slides|length }})">
+                            {% if slide.kind == 'image' %}
+                                <img src="{{ slide.src }}" alt="{{ slide.caption|e('html_attr') }}" itemprop="image" loading="{{ loop.first ? 'eager' : 'lazy' }}" />
+                                <span class="swiss-slide-zoom-badge" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                                    <span>View</span>
+                                </span>
+                            {% elseif slide.kind == 'video_file' %}
+                                {% if slide.thumb %}
+                                    <img src="{{ slide.thumb }}" alt="{{ slide.caption|e('html_attr') }}" />
+                                {% else %}
+                                    <video src="{{ slide.src }}" muted playsinline preload="metadata"></video>
+                                {% endif %}
+                                <span class="swiss-slide-play-overlay" aria-hidden="true">
+                                    <span class="swiss-slide-play-circle">
+                                        <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                                    </span>
+                                    <span class="swiss-slide-play-label">Play Video</span>
+                                </span>
+                            {% else %}
+                                {% if slide.thumb %}
+                                    <img src="{{ slide.thumb }}" alt="{{ slide.caption|e('html_attr') }}" />
+                                {% else %}
+                                    <div class="swiss-slide-video-placeholder"></div>
+                                {% endif %}
+                                <span class="swiss-slide-play-overlay" aria-hidden="true">
+                                    <span class="swiss-slide-play-circle">
+                                        <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                                    </span>
+                                    <span class="swiss-slide-play-label">Play Video</span>
+                                </span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {% if media_slides|length > 1 %}
+                <div class="swiss-slider-thumbs" id="swissSliderThumbs" role="tablist" aria-label="Select media slide">
+                    {% for slide in media_slides %}
+                    <button type="button"
+                            class="swiss-slider-thumb-btn js-slider-thumb {{ loop.first ? 'is-active' : '' }}"
+                            data-slide-index="{{ loop.index0 }}"
+                            aria-label="Slide {{ loop.index }}">
+                        {% if slide.kind == 'image' %}
+                            <img src="{{ slide.src }}" alt="" loading="lazy" />
+                        {% elseif slide.thumb %}
+                            <img src="{{ slide.thumb }}" alt="" loading="lazy" />
+                            <span class="swiss-thumb-video-dot" aria-hidden="true">&#9654;</span>
+                        {% elseif slide.kind == 'video_file' %}
+                            <video src="{{ slide.src }}" muted preload="metadata" playsinline></video>
+                            <span class="swiss-thumb-video-dot" aria-hidden="true">&#9654;</span>
+                        {% else %}
+                            <span class="swiss-thumb-video-fallback">&#9654;</span>
+                        {% endif %}
+                    </button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </section>
+            {% endif %}
+
+            <!-- BELOW MEDIA: 2-COLUMN SPLIT (Left: Filled Category & Metadata Items | Right: Description + Tags/Keywords) -->
+            <section class="swiss-work-below-split {{ has_left_meta ? '' : 'is-single-col' }}">
+                {% if has_left_meta %}
+                <aside class="swiss-work-below-left" aria-label="Project Specifications">
+                    {% if cat_label or tools_val or duration_val or client_val or platform_val %}
+                    <div class="swiss-work-specs-card">
+                        <ul class="swiss-work-specs-list">
+                            {% if cat_label %}
+                            <li class="swiss-work-spec-item">
+                                <span class="swiss-work-spec-icon">{{ icons.work_meta_icon(cat_label) }}</span>
+                                <div class="swiss-work-spec-body">
+                                    <span class="swiss-work-spec-label">Category</span>
+                                    <span class="swiss-work-spec-value">{{ cat_label }}</span>
+                                </div>
+                            </li>
+                            {% endif %}
+
+                            {% if tools_val %}
+                            <li class="swiss-work-spec-item">
+                                <span class="swiss-work-spec-icon">{{ icons.work_meta_icon('tools') }}</span>
+                                <div class="swiss-work-spec-body">
+                                    <span class="swiss-work-spec-label">Tools</span>
+                                    <span class="swiss-work-spec-value">{{ tools_val }}</span>
+                                </div>
+                            </li>
+                            {% endif %}
+
+                            {% if duration_val %}
+                            <li class="swiss-work-spec-item">
+                                <span class="swiss-work-spec-icon">{{ icons.work_meta_icon('duration') }}</span>
+                                <div class="swiss-work-spec-body">
+                                    <span class="swiss-work-spec-label">Duration</span>
+                                    <span class="swiss-work-spec-value">{{ duration_val }}</span>
+                                </div>
+                            </li>
+                            {% endif %}
+
+                            {% if client_val %}
+                            <li class="swiss-work-spec-item">
+                                <span class="swiss-work-spec-icon">{{ icons.work_meta_icon('client') }}</span>
+                                <div class="swiss-work-spec-body">
+                                    <span class="swiss-work-spec-label">Client</span>
+                                    <span class="swiss-work-spec-value">{{ client_val }}</span>
+                                </div>
+                            </li>
+                            {% endif %}
+
+                            {% if platform_val %}
+                            <li class="swiss-work-spec-item">
+                                <span class="swiss-work-spec-icon">{{ icons.work_meta_icon('platform') }}</span>
+                                <div class="swiss-work-spec-body">
+                                    <span class="swiss-work-spec-label">Platform</span>
+                                    <span class="swiss-work-spec-value">
+                                        {% if download_url %}
+                                            <a href="{{ download_url|e('html_attr') }}" target="_blank" rel="noopener noreferrer">{{ platform_val }}</a>
+                                        {% else %}
+                                            {{ platform_val }}
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    {% if live_url or download_url %}
+                    <div class="swiss-work-actions-stack">
+                        {% if live_url %}
+                            <a href="{{ live_url|e('html_attr') }}" class="btn-submit-dark swiss-work-action-btn" target="_blank" rel="noopener noreferrer">Visit Live Project &rarr;</a>
+                        {% endif %}
+                        {% if download_url %}
+                            <a href="{{ download_url|e('html_attr') }}" class="connect-pill swiss-work-action-btn" target="_blank" rel="noopener noreferrer">Download / Store &rarr;</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </aside>
+                {% endif %}
+
+                <!-- Right Column: Project Description & SEO Tags / Keywords -->
+                <div class="swiss-work-below-right" itemprop="description">
+                    {% if page.header.subtitle or page.header.card_summary %}
+                        <p class="swiss-work-detail-lead">{{ page.header.subtitle ?? page.header.card_summary }}</p>
+                    {% endif %}
+
+                    {% if page.content|trim %}
+                    <div class="prose swiss-work-detail-prose">
+                        {{ page.content|raw }}
+                    </div>
+                    {% endif %}
+
+                    {% if work_tags|length > 0 %}
+                    {% set works_base_url = (page.parent and page.parent.routable) ? page.parent.url : (base_url_relative ~ '/works') %}
+                    <div class="swiss-work-tags-block">
+                        <span class="swiss-work-tags-label">Tags &amp; Keywords</span>
+                        <ul class="swiss-work-tags-list">
+                            {% for tag in work_tags %}
+                            <li>
+                                <a href="{{ works_base_url }}?tag={{ tag|url_encode }}" rel="tag" class="swiss-work-tag-pill">#{{ tag }}</a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+        </article>
+
+        <!-- BOTTOM SECTION: Related Works in the Same Category -->
+        {% if page.parent and cat_label %}
+            {% set related_works = [] %}
+            {% for sib in page.parent.children.published.order('date', 'desc') %}
+                {% if sib.route != page.route %}
+                    {% set sib_cat = ((sib.header.custom_category|default('')|trim) ?: (sib.header.category|default('')|trim)) %}
+                    {% if sib_cat|lower == cat_label|lower %}
+                        {% set related_works = related_works|merge([sib]) %}
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+
+            {% if related_works|length > 0 %}
+            <section class="swiss-related-works" aria-labelledby="related-works-heading">
+                <div class="swiss-related-header">
+                    <h2 class="swiss-related-title" id="related-works-heading">More in {{ cat_label }}</h2>
+                    <a href="{{ page.parent.url }}" class="subpage-back-link">All Works &rarr;</a>
+                </div>
+
+                <div class="swiss-showcase-works-grid">
+                    {% for rw in related_works|slice(0, 6) %}
+                        {% set rw_thumb_file = rw.header.cover_image ?? rw.header.thumbnail ?? rw.header.image %}
+                        {% set rw_thumb_media = (rw_thumb_file and rw.media[rw_thumb_file]) ? rw.media[rw_thumb_file] : (rw.media.images|first) %}
+                        {% set rw_first_video = (not rw_thumb_media and rw.media.videos|first) ? (rw.media.videos|first) : null %}
+                        {% set rw_cat = ((rw.header.custom_category|default('')|trim) ?: (rw.header.category|default('Project')|trim)) %}
+                        <a class="swiss-showcase-work-card" href="{{ rw.url }}">
+                            <div class="swiss-showcase-work-thumb">
+                                {% if rw_thumb_media %}
+                                    <img src="{{ rw_thumb_media.url }}" alt="{{ rw.title|e('html_attr') }}" loading="lazy" />
+                                {% elseif rw_first_video %}
+                                    <video src="{{ rw_first_video.url }}" muted preload="metadata" playsinline></video>
+                                {% else %}
+                                    <div class="swiss-showcase-work-empty"></div>
+                                {% endif %}
+                            </div>
+                            <div class="swiss-showcase-work-meta">
+                                <span class="swiss-showcase-work-cat">{{ rw_cat }}</span>
+                                {% if rw.header.year %}
+                                    <span class="swiss-showcase-work-year">{{ rw.header.year }}</span>
+                                {% endif %}
+                            </div>
+                            <h3 class="swiss-showcase-work-title">{{ rw.title }}</h3>
+                            {% if rw.header.subtitle or rw.header.card_summary %}
+                                <p class="swiss-showcase-work-sub">{{ rw.header.subtitle ?? rw.header.card_summary }}</p>
+                            {% endif %}
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+        {% endif %}
+    </main>
+
+    <!-- FULLSCREEN MEDIA LIGHTBOX POP-UP (Images + Playable Videos) -->
+    <div class="swiss-lightbox-backdrop" id="swissWorkLightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Media Viewer">
+        <div class="swiss-lightbox-dialog">
+            <div class="swiss-lightbox-topbar">
+                <span class="swiss-lightbox-counter" id="swissLightboxCounter">1 / 1</span>
+                <span class="swiss-lightbox-caption" id="swissLightboxCaption"></span>
+                <button type="button" class="modal-close" id="swissLightboxClose" aria-label="Close media viewer">&times;</button>
+            </div>
+            <div class="swiss-lightbox-stage">
+                <button type="button" class="swiss-lightbox-nav is-prev" id="swissLightboxPrev" aria-label="Previous media">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <div class="swiss-lightbox-media-host" id="swissLightboxMediaHost"></div>
+                <button type="button" class="swiss-lightbox-nav is-next" id="swissLightboxNext" aria-label="Next media">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="swiss-subpage-footer-wrap">
+        {% include 'partials/footer.html.twig' %}
+    </div>
+</div>

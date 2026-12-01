@@ -1,0 +1,113 @@
+title: Portfolio Work Item
+'@extends':
+  type: default
+  context: blueprints://pages
+
+form:
+  fields:
+    tabs:
+      type: tabs
+      active: 1
+      fields:
+        work_details:
+          type: tab
+          title: Portfolio Details
+          fields:
+            header.subtitle:
+              type: textarea
+              label: 'Short Description'
+              rows: 3
+              placeholder: 'Concise overview of what this project is about.'
+            header.category:
+              type: select
+              label: 'Category'
+              default: 'Programming'
+              options:
+                Programming: 'Programming'
+                'Graphic Design': 'Graphic Design'
+                'UI/UX Design': 'UI/UX Design'
+                'Photo/Videography': 'Photo/Videography'
+                'Mobile App': 'Mobile App'
+                'Product & Branding': 'Product & Branding'
+                Editorial: 'Editorial'
+                Other: 'Other'
+            header.custom_category:
+              type: text
+              label: 'Custom Category (optional, overrides dropdown if filled)'
+              placeholder: 'e.g. Web Development, Motion Design'
+            header.cover_image:
+              type: filepicker
+              label: 'Primary Thumbnail / Cover Image'
+              folder: '@self'
+              preview_images: true
+              accept:
+                - image/*
+              description: 'Upload images or MP4/WebM videos in Content tab (Page Media), save, then pick your cover here. All uploaded Page Media images & videos automatically appear in the project slider.'
+            header.gallery_media:
+              type: list
+              label: 'Additional Media Slider & Videos (Images, MP4, YouTube, Vimeo)'
+              style: vertical
+              collapsed: true
+              description: 'Optional: Add YouTube/Vimeo video links, custom video posters, or specific captions/ordering for the slider. Uploaded Page Media files are also auto-included.'
+              fields:
+                .file:
+                  type: filepicker
+                  label: 'Uploaded Image or Video File (.jpg, .png, .webp, .mp4, .webm)'
+                  folder: '@self'
+                  preview_images: true
+                  accept:
+                    - image/*
+                    - video/*
+                .video_url:
+                  type: text
+                  label: 'Or External Video URL (YouTube, Vimeo, or direct .mp4)'
+                  placeholder: 'https://www.youtube.com/watch?v=... or https://vimeo.com/...'
+                .poster:
+                  type: filepicker
+                  label: 'Custom Video Thumbnail / Poster (optional)'
+                  folder: '@self'
+                  preview_images: true
+                  accept:
+                    - image/*
+                .caption:
+                  type: text
+                  label: 'Caption / Image Alt Text (SEO)'
+                  placeholder: 'Describe this screen or video for accessibility & SEO'
+            header.tools:
+              type: text
+              label: 'Tools & Technologies'
+              placeholder: 'e.g. Visual Studio Code, Grav CMS, Figma, Adobe Illustrator, Canva'
+            header.duration:
+              type: text
+              label: 'Work Duration'
+              placeholder: 'e.g. 3 Weeks, 2 Months (Oct – Nov 2026)'
+            header.client:
+              type: text
+              label: 'Client / Organization'
+              placeholder: 'e.g. Independent Studio, Open Source, Personal Project'
+            header.platform:
+              type: text
+              label: 'Platform / Distribution (if downloadable or hosted)'
+              placeholder: 'e.g. Web, GitHub, App Store, Google Play Store, Figma Community'
+            header.download_url:
+              type: text
+              label: 'Download / Store URL (optional)'
+              placeholder: 'https://apps.apple.com/... or https://play.google.com/...'
+            header.live_url:
+              type: text
+              label: 'Live Project / Repository URL (optional)'
+              placeholder: 'https://...'
+            header.year:
+              type: text
+              label: 'Year'
+              placeholder: '2026'
+            header.tags:
+              type: commalist
+              label: 'Tags & SEO Keywords'
+              placeholder: 'Grav CMS, Minimalist Web Design, PHP, Portfolio'
+              description: 'Comma-separated keywords displayed at the bottom of the project and injected into meta keywords & JSON-LD Schema.org for search indexing.'
+            header.seo_description:
+              type: textarea
+              label: 'SEO Meta Description (optional, defaults to Short Description)'
+              rows: 2
+              placeholder: 'Concise 140–160 character summary for Google search results.'

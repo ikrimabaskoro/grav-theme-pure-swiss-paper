@@ -11,22 +11,54 @@ form:
       fields:
         article_meta:
           type: tab
-          title: Article Card Details
+          title: Article Details & SEO
           fields:
             header.category:
               type: text
               label: 'Category'
               default: 'Editorial'
+              placeholder: 'e.g. Editorial, Web Performance, Design Systems'
+            header.custom_category:
+              type: text
+              label: 'Custom Category Override (optional)'
+              placeholder: 'Overrides Category if filled'
             header.read_time:
               type: text
               label: 'Read Time'
               default: '4 min read'
-            header.summary:
+              placeholder: 'e.g. 5 min read'
+            header.subtitle:
               type: textarea
-              label: 'Short Card Summary (2 lines)'
+              label: 'Subtitle / Lead Paragraph (optional)'
               rows: 2
+              placeholder: 'Concise introductory hook displayed below the article headline.'
+            header.card_summary:
+              type: textarea
+              label: 'Short Card Summary / Excerpt (2 lines)'
+              rows: 2
+              placeholder: 'Summary shown on Blog and Home article cards.'
             header.cover_image:
               type: filepicker
-              label: 'Card Cover Thumbnail (72x52)'
+              label: 'Cover Image (16:9 recommended)'
               folder: '@self'
               preview_images: true
+              accept:
+                - image/*
+            header.cover_caption:
+              type: text
+              label: 'Cover Image Caption & SEO Alt Text (optional)'
+              placeholder: 'Descriptive alt text and caption for accessibility and image SEO.'
+            header.tags:
+              type: commalist
+              label: 'Tags & SEO Keywords'
+              placeholder: 'Grav CMS, Web Performance, Minimalist Design, SEO'
+              description: 'Comma-separated keywords displayed at the bottom of the article (#tag) for topic filtering and injected into meta keywords, Open Graph article:tag, and BlogPosting JSON-LD Schema.org.'
+            header.seo_description:
+              type: textarea
+              label: 'SEO Meta Description (optional, defaults to Card Summary / Excerpt)'
+              rows: 2
+              placeholder: 'Concise 140–160 character summary for Google search snippets.'
+            header.author_name:
+              type: text
+              label: 'Author Name (optional, defaults to Site Author / Site Title)'
+              placeholder: 'Leave blank to use site author'

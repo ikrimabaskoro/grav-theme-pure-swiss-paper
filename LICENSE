@@ -21,6 +21,17 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------------------------------------------------------------------------------
+Original Artwork & Demo Illustrations Notice
+-------------------------------------------------------------------------------
+
+Default Portrait Avatar (images/avatar-default.png) and Demo Abstract
+Illustration Thumbnails (demo-pages/02.works/**/*.jpg,
+demo-pages/03.blog/**/*.jpg)
+Copyright (c) 2026 Ikrima Baskoro
+Original visual assets created by the theme author and released under the
+MIT License (above) alongside this theme.
+
+-------------------------------------------------------------------------------
 Third-Party Fonts Notice
 -------------------------------------------------------------------------------
 
@@ -28,4 +39,3 @@ Inter Typeface (fonts/swiss-paper-sans-*.woff2)
 Copyright (c) 2020 The Inter Project Authors (https://github.com/rsms/inter)
 Licensed under the SIL Open Font License, Version 1.1.
 Full license text is included in fonts/OFL.txt.
-

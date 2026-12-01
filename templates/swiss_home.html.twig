@@ -32,7 +32,40 @@
 {% endif %}
 {% set has_custom_photo = (avatar_type == 'image' and avatar_url != '') %}
 
-{% set works_list = page.header.works|default([]) %}
+{% set works_page = pages.find('/works') %}
+{% set works_children_raw = [] %}
+{% if works_page %}
+    {% for wchild in works_page.children.published.order('date', 'desc') %}
+        {% set w_img_file = wchild.header.cover_image ?? wchild.header.thumbnail ?? wchild.header.image %}
+        {% set w_img_url = '' %}
+        {% if w_img_file and wchild.media[w_img_file] %}
+            {% set w_img_url = wchild.media[w_img_file].url %}
+        {% elseif wchild.media.images|first %}
+            {% set w_img_url = (wchild.media.images|first).url %}
+        {% endif %}
+        {% set w_cat = (wchild.header.custom_category|default('')|trim) ?: (wchild.header.category|default('Showcase')|trim) %}
+        {% set w_desc = (wchild.header.subtitle ?? wchild.header.card_summary ?? '')|trim %}
+        {% if not w_desc %}
+            {% set w_desc = (wchild.header.summary is defined and wchild.header.summary is not iterable) ? wchild.header.summary : (wchild.summary(180)|striptags) %}
+        {% endif %}
+        {% set works_children_raw = works_children_raw|merge([{
+            'title': wchild.title,
+            'subtitle': wchild.header.subtitle ?? wchild.header.card_summary ?? '',
+            'year': wchild.header.year|default(wchild.date|date('Y')),
+            'category': w_cat,
+            'thumb_style': w_img_url ? 'image' : (wchild.header.thumb_style|default('editorial_grid')),
+            'image': '',
+            'image_url': w_img_url,
+            'summary': w_desc,
+            'stack': wchild.header.tools|default(wchild.header.stack|default('')),
+            'duration': wchild.header.duration|default(''),
+            'client': wchild.header.client|default(''),
+            'platform': wchild.header.platform|default(''),
+            'live_url': wchild.url
+        }]) %}
+    {% endfor %}
+{% endif %}
+{% set works_list = works_children_raw|merge(page.header.works|default([])) %}
 {% set works_per_page = page.header.works_per_page|default(2) %}
 {% set works_total_pages = (works_list|length > 0) ? ((works_list|length / works_per_page)|round(0, 'ceil')) : 1 %}
 
@@ -139,7 +172,7 @@
 
                 <div class="works-grid" id="worksGrid">
                     {% for work in works_list %}
-                    {% set w_img = (work.image and page.media[work.image]) ? page.media[work.image].url : '' %}
+                    {% set w_img = work.image_url|default((work.image and page.media[work.image]) ? page.media[work.image].url : '') %}
                     {% set w_style = work.thumb_style|default(w_img ? 'image' : 'editorial_grid') %}
                     <article class="work-card js-work-card"
                              tabindex="0"
@@ -151,18 +184,47 @@
                              data-category="{{ work.category|default('Project')|e('html_attr') }}"
                              data-summary="{{ work.summary|default('')|e('html_attr') }}"
                              data-stack="{{ work.stack|default('')|e('html_attr') }}"
+                             data-duration="{{ work.duration|default('')|e('html_attr') }}"
+                             data-client="{{ work.client|default('')|e('html_attr') }}"
+                             data-platform="{{ work.platform|default('')|e('html_attr') }}"
+                             data-image-url="{{ w_img|e('html_attr') }}"
                              data-url="{{ work.live_url|default('')|e('html_attr') }}"
                              {% if loop.index0 >= works_per_page %}style="display:none;"{% endif %}>
                         <div class="work-thumb">
                             {{ icons.work_thumb_art(w_style, w_img, work.title) }}
                         </div>
-                        <h3 class="work-title">{{ work.title }}</h3>
+                        {% set w_card_cat = (work.category|default(''))|trim %}
+                        <div class="work-title-row">
+                            <h3 class="work-title">{{ work.title }}</h3>
+                            {% if w_card_cat %}
+                                <span class="work-category-badge">{{ w_card_cat }}</span>
+                            {% endif %}
+                        </div>
                         {% if work.subtitle %}
                             <p class="work-subtitle">{{ work.subtitle }}</p>
                         {% endif %}
                     </article>
                     {% endfor %}
                 </div>
+
+                {% set works_more_label = (page.header.works_more_label ?? 'View More')|trim %}
+                {% set works_more_url = (page.header.works_more_url ?? '')|trim %}
+                {% if not works_more_url %}
+                    {% if works_page and works_page.routable %}
+                        {% set works_more_url = works_page.url %}
+                    {% else %}
+                        {% for p in pages.children %}
+                            {% if not works_more_url and p.routable and (p.slug == 'works' or (p.template == 'showcase' and p.header.display_mode != 'article')) %}
+                                {% set works_more_url = p.url %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                {% endif %}
+                {% if works_more_url and works_more_label %}
+                <div class="works-footer-more">
+                    <a href="{{ works_more_url|e('html_attr') }}" class="view-more-btn">{{ works_more_label }}</a>
+                </div>
+                {% endif %}
             </section>
             {% endif %}
         </div>
@@ -223,20 +285,43 @@
 
             <!-- Latest Articles Blog Section -->
             {% set combined_articles = [] %}
+            {% set blog_parent = pages.find('/blog') %}
+            {% set child_items = page.children.published.ofType('item') %}
+            {% if blog_parent %}
+                {% set child_items = child_items.merge(blog_parent.children.published.ofType('item')) %}
+            {% endif %}
             {% if page.header.use_child_pages|default(true) %}
-                {% for child in page.children.published.ofType('item').order('date', 'desc') %}
+                {% for child in child_items.order('date', 'desc') %}
                     {% set c_img = '' %}
                     {% if child.header.cover_image and child.media[child.header.cover_image] %}
                         {% set c_img = child.media[child.header.cover_image].url %}
                     {% elseif child.media.images|first %}
                         {% set c_img = (child.media.images|first).url %}
                     {% endif %}
+                    {% set c_summary = child.header.card_summary|default((child.header.summary is defined and child.header.summary is not iterable) ? child.header.summary : '') %}
+                    {% if not c_summary %}
+                        {% set c_summary = child.summary(140)|striptags %}
+                    {% endif %}
+                    {% set c_tags = [] %}
+                    {% if child.taxonomy.tag is iterable %}
+                        {% for t in child.taxonomy.tag %}
+                            {% if t|trim and (t|trim not in c_tags) %}{% set c_tags = c_tags|merge([t|trim]) %}{% endif %}
+                        {% endfor %}
+                    {% endif %}
+                    {% if child.header.tags is defined and child.header.tags %}
+                        {% set raw_ct = child.header.tags is iterable ? child.header.tags : child.header.tags|split(',') %}
+                        {% for t in raw_ct %}
+                            {% if t|trim and (t|trim not in c_tags) %}{% set c_tags = c_tags|merge([t|trim]) %}{% endif %}
+                        {% endfor %}
+                    {% endif %}
+                    {% set c_cat = (child.header.custom_category|default('')|trim) ?: (child.header.category|default('Editorial')|trim) %}
                     {% set combined_articles = combined_articles|merge([{
                         'title': child.title,
                         'date': child.date|date('M d, Y'),
                         'read_time': child.header.read_time|default('4 min read'),
-                        'category': child.header.category|default('Editorial'),
-                        'summary': child.header.summary|default(child.summary(140)|striptags),
+                        'category': c_cat,
+                        'tags': c_tags|join(', '),
+                        'summary': c_summary,
                         'cover_style': c_img ? 'image' : 'light_swiss',
                         'image_url': c_img,
                         'body_html': child.content,
@@ -249,6 +334,7 @@
                 {% set a_img = (art.image and page.media[art.image]) ? page.media[art.image].url : '' %}
                 {% set a_style = art.cover_style|default(a_img ? 'image' : 'light_swiss') %}
                 {% set raw_md = art.body|default(art.summary|default('')) %}
+                {% set a_dest_url = (art.url ?? art.live_url ?? '')|trim %}
                 {% set combined_articles = combined_articles|merge([{
                     'title': art.title,
                     'date': art.date|default(''),
@@ -258,16 +344,33 @@
                     'cover_style': a_style,
                     'image_url': a_img,
                     'body_html': raw_md|markdown,
-                    'page_url': ''
+                    'page_url': a_dest_url
                 }]) %}
             {% endfor %}
 
             {% set articles_total_pages = (combined_articles|length > 0) ? ((combined_articles|length / articles_per_page)|round(0, 'ceil')) : 1 %}
 
+            {% set articles_more_label = (page.header.articles_more_label ?? 'View More')|trim %}
+            {% set articles_more_url = (page.header.articles_more_url ?? '')|trim %}
+            {% if not articles_more_url %}
+                {% if blog_parent and blog_parent.routable %}
+                    {% set articles_more_url = blog_parent.url %}
+                {% else %}
+                    {% for p in pages.children %}
+                        {% if not articles_more_url and p.routable and (p.slug == 'blog' or (p.template == 'showcase' and p.header.display_mode == 'article')) %}
+                            {% set articles_more_url = p.url %}
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% endif %}
+
             {% if combined_articles|length > 0 %}
             <section class="section-block" aria-labelledby="latest-articles-heading">
                 <div class="section-header-row">
                     <h2 class="section-heading" id="latest-articles-heading">{{ page.header.articles_title|default('Latest Articles') }}</h2>
+                    {% if articles_more_url and articles_more_label %}
+                        <a href="{{ articles_more_url|e('html_attr') }}" class="view-more-btn">{{ articles_more_label }}</a>
+                    {% endif %}
                 </div>
 
                 <div class="articles-stack" id="articlesStack">
@@ -280,13 +383,21 @@
                              data-date="{{ art.date|e('html_attr') }}"
                              data-read-time="{{ art.read_time|e('html_attr') }}"
                              data-category="{{ art.category|e('html_attr') }}"
+                             data-tags="{{ art.tags|default('')|e('html_attr') }}"
                              data-page-url="{{ art.page_url|e('html_attr') }}"
+                             data-image-url="{{ art.image_url|default('')|e('html_attr') }}"
                              {% if loop.index0 >= articles_per_page %}style="display:none;"{% endif %}>
                         <div class="article-thumb">
                             {{ icons.article_cover_art(art.cover_style, art.image_url, art.title) }}
                         </div>
                         <div class="article-body">
-                            <h3 class="article-headline">{{ art.title }}</h3>
+                            {% set a_card_cat = (art.category|default(''))|trim %}
+                            <div class="article-headline-row">
+                                <h3 class="article-headline">{{ art.title }}</h3>
+                                {% if a_card_cat %}
+                                    <span class="article-category-badge">{{ a_card_cat }}</span>
+                                {% endif %}
+                            </div>
                             <p class="article-summary">{{ art.summary }}</p>
                         </div>
                         <template class="js-article-body-tpl">{{ art.body_html|raw }}</template>

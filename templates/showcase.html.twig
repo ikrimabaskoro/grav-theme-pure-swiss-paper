@@ -1,0 +1,247 @@
+{% extends 'partials/base.html.twig' %}
+{% import 'partials/icons.html.twig' as icons %}
+
+{% block head_extra %}
+{% if page.parent and page.parent.slug == 'works' %}
+    {% include 'partials/work_seo_head.html.twig' %}
+{% else %}
+    <link rel="canonical" href="{{ page.url(true)|e('html_attr') }}" />
+    {% set sc_desc = (page.header.subtitle ?? page.content|striptags)|trim|slice(0, 160) %}
+    {% if sc_desc %}
+        <meta name="description" content="{{ sc_desc|e('html_attr') }}" />
+    {% endif %}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="{{ site.title|e('html_attr') }}" />
+    <meta property="og:title" content="{{ page.title|e('html_attr') }} — {{ site.title|e('html_attr') }}" />
+    {% if sc_desc %}<meta property="og:description" content="{{ sc_desc|e('html_attr') }}" />{% endif %}
+    <meta property="og:url" content="{{ page.url(true)|e('html_attr') }}" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="{{ page.title|e('html_attr') }} — {{ site.title|e('html_attr') }}" />
+    {% if sc_desc %}<meta name="twitter:description" content="{{ sc_desc|e('html_attr') }}" />{% endif %}
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if page.parent and page.parent.slug == 'works' %}
+    {% include 'partials/work_detail.html.twig' %}
+{% else %}
+<div class="swiss-subpage-shell">
+    {% include 'partials/nav.html.twig' %}
+
+    <main class="swiss-subpage-body swiss-showcase-main">
+        {% set mode = page.header.display_mode|default('work') %}
+        {% set effective_mode = (mode == 'article') ? 'article' : 'work' %}
+        {% set raw_children = page.children.published %}
+        {% set ordered_children = raw_children.order('date', 'desc') %}
+
+        {% set showcase_items = [] %}
+        {% for ch in ordered_children %}
+            {% set thumb_file = ch.header.cover_image ?? ch.header.thumbnail ?? ch.header.image %}
+            {% set thumb_media = (thumb_file and ch.media[thumb_file]) ? ch.media[thumb_file] : (ch.media.images|first) %}
+            {% set first_video = (not thumb_media and ch.media.videos|first) ? (ch.media.videos|first) : null %}
+            {% set default_cat = (ch.template == 'item' or effective_mode == 'article') ? 'Editorial' : 'Project' %}
+            {% set cat = ((ch.header.custom_category|default('')|trim) ?: (ch.header.category|default(default_cat)|trim)) %}
+            {% set card_sub = ch.header.subtitle ?? ch.header.card_summary ?? ((ch.header.summary is defined and ch.header.summary is not iterable) ? ch.header.summary : '') %}
+            {% if not card_sub and (ch.template == 'item' or effective_mode == 'article') %}
+                {% set card_sub = ch.summary(140)|striptags|trim %}
+            {% endif %}
+            {% set it_tags = [] %}
+            {% if ch.taxonomy.tag is iterable %}
+                {% for t in ch.taxonomy.tag %}
+                    {% if t|trim %}{% set it_tags = it_tags|merge([t|trim|lower]) %}{% endif %}
+                {% endfor %}
+            {% endif %}
+            {% if ch.header.tags is defined and ch.header.tags %}
+                {% set raw_t = ch.header.tags is iterable ? ch.header.tags : ch.header.tags|split(',') %}
+                {% for t in raw_t %}
+                    {% if t|trim and (t|trim|lower not in it_tags) %}{% set it_tags = it_tags|merge([t|trim|lower]) %}{% endif %}
+                {% endfor %}
+            {% endif %}
+            {% if ch.header.keywords is defined and ch.header.keywords %}
+                {% set raw_k = ch.header.keywords is iterable ? ch.header.keywords : ch.header.keywords|split(',') %}
+                {% for k in raw_k %}
+                    {% if k|trim and (k|trim|lower not in it_tags) %}{% set it_tags = it_tags|merge([k|trim|lower]) %}{% endif %}
+                {% endfor %}
+            {% endif %}
+            {% set year_or_date = ch.header.year ?: ((ch.template == 'item' and ch.date) ? ch.date|date('M d, Y') : '') %}
+            {% set showcase_items = showcase_items|merge([{
+                'is_home_manual': false,
+                'source_kind': effective_mode,
+                'title': ch.title,
+                'url': ch.url,
+                'is_external': false,
+                'category': cat,
+                'year_or_date': year_or_date,
+                'subtitle': card_sub,
+                'thumb_url': thumb_media ? thumb_media.url : '',
+                'thumb_style': '',
+                'video_url': first_video ? first_video.url : '',
+                'tags': it_tags
+            }]) %}
+        {% endfor %}
+
+        {# Merge manual Home Selected Works or Latest Articles if enabled #}
+        {% set include_home = page.header.include_home_items|default(true) %}
+        {% set home_page = pages.find('/') ?: pages.find('/home') %}
+        {% set is_blog_page = (effective_mode == 'article' or page.slug == 'blog') %}
+
+        {% if include_home and home_page %}
+            {% if is_blog_page %}
+                {% for ha in home_page.header.articles|default([]) %}
+                    {% set ha_img = (ha.image and home_page.media[ha.image]) ? home_page.media[ha.image].url : '' %}
+                    {% set ha_style = ha.cover_style|default(ha_img ? 'image' : 'light_swiss') %}
+                    {% set ha_url = (ha.url ?? ha.live_url ?? '')|trim %}
+                    {% set ha_ext = (ha_url starts with 'http://') or (ha_url starts with 'https://') %}
+                    {% set ha_cat = (ha.category|default('Editorial'))|trim %}
+                    {% set showcase_items = showcase_items|merge([{
+                        'is_home_manual': true,
+                        'source_kind': 'articles',
+                        'title': ha.title,
+                        'url': ha_url,
+                        'is_external': ha_ext,
+                        'category': ha_cat,
+                        'year_or_date': (ha.date|default(''))|trim,
+                        'subtitle': (ha.summary|default(''))|trim,
+                        'thumb_url': ha_img,
+                        'thumb_style': ha_style,
+                        'video_url': '',
+                        'tags': []
+                    }]) %}
+                {% endfor %}
+            {% else %}
+                {% for hw in home_page.header.works|default([]) %}
+                    {% set hw_img = (hw.image and home_page.media[hw.image]) ? home_page.media[hw.image].url : '' %}
+                    {% set hw_style = hw.thumb_style|default(hw_img ? 'image' : 'editorial_grid') %}
+                    {% set hw_url = (hw.live_url ?? hw.url ?? '')|trim %}
+                    {% set hw_ext = (hw_url starts with 'http://') or (hw_url starts with 'https://') %}
+                    {% set hw_cat = (hw.category|default('Project'))|trim %}
+                    {% set hw_tags = [] %}
+                    {% if hw.stack is defined and hw.stack %}
+                        {% for st in hw.stack|split(',') %}
+                            {% if st|trim and (st|trim|lower not in hw_tags) %}
+                                {% set hw_tags = hw_tags|merge([st|trim|lower]) %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                    {% set showcase_items = showcase_items|merge([{
+                        'is_home_manual': true,
+                        'source_kind': 'works',
+                        'title': hw.title,
+                        'url': hw_url,
+                        'is_external': hw_ext,
+                        'category': hw_cat,
+                        'year_or_date': (hw.year|default(''))|trim,
+                        'subtitle': (hw.subtitle ?? hw.summary ?? '')|trim,
+                        'thumb_url': hw_img,
+                        'thumb_style': hw_style,
+                        'video_url': '',
+                        'tags': hw_tags
+                    }]) %}
+                {% endfor %}
+            {% endif %}
+        {% endif %}
+
+        {% set categories = [] %}
+        {% for it in showcase_items %}
+            {% if it.category and it.category not in categories %}
+                {% set categories = categories|merge([it.category]) %}
+            {% endif %}
+        {% endfor %}
+
+        <header class="swiss-showcase-header">
+            <h1 class="swiss-showcase-title">{{ page.title }}</h1>
+            {% if page.header.subtitle %}
+                <p class="swiss-showcase-subtitle">{{ page.header.subtitle }}</p>
+            {% elseif page.content|striptags|trim %}
+                <div class="swiss-showcase-subtitle">{{ page.content|raw }}</div>
+            {% endif %}
+
+            {% if page.header.show_filters|default(true) and categories|length > 0 %}
+            <div class="swiss-showcase-filters" role="tablist" aria-label="Filter by category">
+                <button type="button" class="swiss-filter-pill is-active" data-filter="all">All</button>
+                {% for cat in categories %}
+                    <button type="button" class="swiss-filter-pill" data-filter="{{ cat|lower|e('html_attr') }}">{{ cat }}</button>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="swiss-active-tag-bar" id="swissActiveTagBar" hidden>
+                <span>Filtered by tag: <strong id="swissActiveTagLabel"></strong></span>
+                <button type="button" class="swiss-clear-tag-btn" id="swissClearTagBtn" aria-label="Clear tag filter">&times; Clear</button>
+            </div>
+        </header>
+
+        {% if showcase_items|length > 0 %}
+            {% if effective_mode == 'article' %}
+            <section class="swiss-showcase-articles" id="swissShowcaseGrid">
+                {% for it in showcase_items %}
+                    {% set card_tag = it.url ? 'a' : 'article' %}
+                    <{{ card_tag }} class="swiss-showcase-article-card"
+                        {% if it.url %}href="{{ it.url|e('html_attr') }}"{% endif %}
+                        {% if it.url and it.is_external %}target="_blank" rel="noopener noreferrer"{% endif %}
+                        data-category="{{ it.category|lower|e('html_attr') }}"
+                        data-tags="{{ it.tags|join(',')|e('html_attr') }}">
+                        <div class="swiss-showcase-article-thumb">
+                            {% if it.thumb_url %}
+                                <img src="{{ it.thumb_url }}" alt="{{ it.title|e('html_attr') }}" loading="lazy" />
+                            {% elseif it.is_home_manual %}
+                                {{ icons.article_cover_art(it.thumb_style, '', it.title) }}
+                            {% else %}
+                                <span class="swiss-showcase-article-initial">{{ it.title|slice(0, 1) }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="swiss-showcase-article-body">
+                            <span class="swiss-showcase-article-cat">{{ it.category }}</span>
+                            <h2 class="swiss-showcase-article-title">{{ it.title }}</h2>
+                            {% if it.subtitle %}
+                                <p class="swiss-showcase-article-summary">{{ it.subtitle }}</p>
+                            {% endif %}
+                        </div>
+                    </{{ card_tag }}>
+                {% endfor %}
+            </section>
+            {% else %}
+            <section class="swiss-showcase-works-grid" id="swissShowcaseGrid">
+                {% for it in showcase_items %}
+                    {% set card_tag = it.url ? 'a' : 'article' %}
+                    <{{ card_tag }} class="swiss-showcase-work-card"
+                       {% if it.url %}href="{{ it.url|e('html_attr') }}"{% endif %}
+                       {% if it.url and it.is_external %}target="_blank" rel="noopener noreferrer"{% endif %}
+                       data-category="{{ it.category|lower|e('html_attr') }}"
+                       data-tags="{{ it.tags|join(',')|e('html_attr') }}">
+                        <div class="swiss-showcase-work-thumb">
+                            {% if it.thumb_url %}
+                                <img src="{{ it.thumb_url }}" alt="{{ it.title|e('html_attr') }}" loading="lazy" />
+                            {% elseif it.video_url %}
+                                <video src="{{ it.video_url }}" muted preload="metadata" playsinline></video>
+                            {% elseif it.is_home_manual and it.source_kind == 'works' %}
+                                {{ icons.work_thumb_art(it.thumb_style, '', it.title) }}
+                            {% elseif it.is_home_manual and it.source_kind == 'articles' %}
+                                {{ icons.article_cover_art(it.thumb_style, '', it.title) }}
+                            {% else %}
+                                <div class="swiss-showcase-work-empty"></div>
+                            {% endif %}
+                        </div>
+                        <div class="swiss-showcase-work-meta">
+                            <span class="swiss-showcase-work-cat">{{ it.category }}</span>
+                            {% if it.year_or_date %}
+                                <span class="swiss-showcase-work-year">{{ it.year_or_date }}</span>
+                            {% endif %}
+                        </div>
+                        <h2 class="swiss-showcase-work-title">{{ it.title }}</h2>
+                        {% if it.subtitle %}
+                            <p class="swiss-showcase-work-sub">{{ it.subtitle }}</p>
+                        {% endif %}
+                    </{{ card_tag }}>
+                {% endfor %}
+            </section>
+            {% endif %}
+        {% endif %}
+    </main>
+
+    <div class="swiss-subpage-footer-wrap">
+        {% include 'partials/footer.html.twig' %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

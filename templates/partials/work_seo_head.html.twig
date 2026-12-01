@@ -1,0 +1,106 @@
+{% set seo_cat = (page.header.custom_category|default('')|trim) ?: (page.header.category|default('')|trim) %}
+{% set seo_tools = (page.header.tools|default(page.header.stack|default('')))|trim %}
+{% set seo_raw_desc = (page.header.seo_description ?? page.header.subtitle ?? page.header.card_summary ?? page.content|striptags)|trim %}
+{% set seo_desc = seo_raw_desc|replace({"
+": " ", "": " "})|trim|slice(0, 165) %}
+
+{% set seo_tags = [] %}
+{% if page.taxonomy.tag is iterable %}
+    {% for t in page.taxonomy.tag %}
+        {% set clean_t = t|trim %}
+        {% if clean_t and clean_t not in seo_tags %}
+            {% set seo_tags = seo_tags|merge([clean_t]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{% if page.header.tags is defined and page.header.tags %}
+    {% set raw_tags = page.header.tags is iterable ? page.header.tags : page.header.tags|split(',') %}
+    {% for t in raw_tags %}
+        {% set clean_t = t|trim %}
+        {% if clean_t and clean_t not in seo_tags %}
+            {% set seo_tags = seo_tags|merge([clean_t]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{% if page.header.keywords is defined and page.header.keywords %}
+    {% set raw_kw = page.header.keywords is iterable ? page.header.keywords : page.header.keywords|split(',') %}
+    {% for k in raw_kw %}
+        {% set clean_k = k|trim %}
+        {% if clean_k and clean_k not in seo_tags %}
+            {% set seo_tags = seo_tags|merge([clean_k]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+{% set seo_keywords_all = seo_tags %}
+{% if seo_cat and seo_cat not in seo_keywords_all %}
+    {% set seo_keywords_all = seo_keywords_all|merge([seo_cat]) %}
+{% endif %}
+{% if seo_tools %}
+    {% for tl in seo_tools|split(',') %}
+        {% set clean_tl = tl|trim %}
+        {% if clean_tl and clean_tl not in seo_keywords_all %}
+            {% set seo_keywords_all = seo_keywords_all|merge([clean_tl]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+{% set cover_file = page.header.cover_image ?? page.header.thumbnail ?? page.header.image %}
+{% set cover_media = (cover_file and page.media[cover_file]) ? page.media[cover_file] : (page.media.images|first) %}
+{% set og_image_url = cover_media ? uri.rootUrl(true) ~ cover_media.url : '' %}
+
+<link rel="canonical" href="{{ page.url(true)|e('html_attr') }}" />
+{% if seo_desc %}
+    <meta name="description" content="{{ seo_desc|e('html_attr') }}" />
+{% endif %}
+{% if seo_keywords_all|length > 0 %}
+    <meta name="keywords" content="{{ seo_keywords_all|join(', ')|e('html_attr') }}" />
+{% endif %}
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="{{ site.title|e('html_attr') }}" />
+<meta property="og:title" content="{{ page.title|e('html_attr') }} — {{ site.title|e('html_attr') }}" />
+{% if seo_desc %}
+    <meta property="og:description" content="{{ seo_desc|e('html_attr') }}" />
+{% endif %}
+<meta property="og:url" content="{{ page.url(true)|e('html_attr') }}" />
+{% if og_image_url %}
+    <meta property="og:image" content="{{ og_image_url|e('html_attr') }}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="{{ og_image_url|e('html_attr') }}" />
+{% else %}
+    <meta name="twitter:card" content="summary" />
+{% endif %}
+<meta name="twitter:title" content="{{ page.title|e('html_attr') }}" />
+{% if seo_desc %}
+    <meta name="twitter:description" content="{{ seo_desc|e('html_attr') }}" />
+{% endif %}
+
+{% set ld_images = [] %}
+{% for img_m in page.media.images %}
+    {% set ld_images = ld_images|merge([uri.rootUrl(true) ~ img_m.url]) %}
+{% endfor %}
+
+{% set schema_work = {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    'name': page.title,
+    'headline': page.title,
+    'description': seo_desc ?: page.title,
+    'url': page.url(true),
+    'datePublished': page.date|date('c'),
+    'dateModified': page.modified|date('c'),
+    'author': {
+        '@type': 'Person',
+        'name': site.author.name|default(site.title)
+    }
+} %}
+{% if seo_cat %}
+    {% set schema_work = schema_work|merge({'genre': seo_cat}) %}
+{% endif %}
+{% if seo_keywords_all|length > 0 %}
+    {% set schema_work = schema_work|merge({'keywords': seo_keywords_all|join(', ')}) %}
+{% endif %}
+{% if ld_images|length > 0 %}
+    {% set schema_work = schema_work|merge({'image': ld_images}) %}
+{% endif %}
+<script type="application/ld+json">{{ schema_work|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>

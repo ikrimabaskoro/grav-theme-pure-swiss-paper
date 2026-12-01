@@ -1,8 +1,33 @@
 {% set visible_pages = pages.children.visible %}
+{% set home_page = pages.find('/') %}
+{% set fallback_cfg = theme_config|default({}) %}
+{% set home_header = home_page ? home_page.header : {} %}
+{% set avatar_type = home_header.avatar_type|default(fallback_cfg.avatar_type|default('vector')) %}
+
+{% set avatar_url = '' %}
+{% if avatar_type == 'image' and home_page %}
+    {% if home_header.avatar_file and home_page.media[home_header.avatar_file] %}
+        {% set avatar_url = home_page.media[home_header.avatar_file].url %}
+    {% elseif home_page.media['avatar.jpg'] or home_page.media['avatar.png'] or home_page.media['avatar.webp'] %}
+        {% set fallback_av = home_page.media['avatar.jpg'] ?: (home_page.media['avatar.png'] ?: home_page.media['avatar.webp']) %}
+        {% set avatar_url = fallback_av.url %}
+    {% elseif fallback_cfg.avatar_image is iterable and fallback_cfg.avatar_image|first %}
+        {% set t_avatar = fallback_cfg.avatar_image|first %}
+        {% set avatar_url = url(t_avatar.path) %}
+    {% endif %}
+{% endif %}
+{% set has_custom_photo = (avatar_type == 'image' and avatar_url != '') %}
+{% set final_avatar_url = has_custom_photo ? avatar_url : url('theme://images/avatar-default.png') %}
+
 {% if site.title or visible_pages|length > 0 %}
 <header class="swiss-subpage-header">
     <nav class="swiss-top-nav" aria-label="Primary Navigation">
-        <a class="swiss-brand-link" href="{{ base_url_relative ?: '/' }}">{{ site.title ?: 'Home' }}</a>
+        <a class="swiss-brand-link" href="{{ base_url_relative ?: '/' }}">
+            <span class="swiss-nav-avatar{{ has_custom_photo ? ' is-photo' : '' }}">
+                <img src="{{ final_avatar_url }}" alt="{{ (site.title ?: 'Home')|e('html_attr') }}" />
+            </span>
+            <span class="swiss-brand-name">{{ site.title ?: 'Home' }}</span>
+        </a>
         {% if visible_pages|length > 0 %}
         <ul class="swiss-nav-list">
             {% for p in visible_pages %}

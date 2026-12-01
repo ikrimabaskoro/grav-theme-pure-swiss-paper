@@ -34,7 +34,7 @@ form:
             header.greeting_name:
               type: text
               label: 'Display Heading'
-              placeholder: "Hey — I'm Alex Morgan"
+              placeholder: "Hey — I'm a Digital Designer"
 
             header.greeting_emoji:
               type: text
@@ -137,6 +137,17 @@ form:
               validate:
                 min: 1
                 max: 12
+
+            header.works_more_label:
+              type: text
+              label: 'View More Button Label'
+              default: 'View More'
+              placeholder: 'View More'
+
+            header.works_more_url:
+              type: text
+              label: 'View More Destination URL (optional, defaults to /works page)'
+              placeholder: '/works'
 
             header.works:
               type: list
@@ -262,6 +273,17 @@ form:
                 min: 1
                 max: 20
 
+            header.articles_more_label:
+              type: text
+              label: 'View More Button Label'
+              default: 'View More'
+              placeholder: 'View More'
+
+            header.articles_more_url:
+              type: text
+              label: 'View More Destination URL (optional, defaults to /blog page)'
+              placeholder: '/blog'
+
             header.use_child_pages:
               type: toggle
               label: 'Also Include Child Blog Pages (template: item)'
@@ -320,3 +342,7 @@ form:
                 .body:
                   type: markdown
                   label: 'Full Article Body (Markdown supported in Reader Modal)'
+                .url:
+                  type: text
+                  label: 'Article Destination URL (optional)'
+                  placeholder: 'https://example.com/article or /blog/post-slug'

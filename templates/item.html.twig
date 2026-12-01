@@ -1,22 +1,179 @@
 {% extends 'partials/base.html.twig' %}
 
+{% block head_extra %}
+    {% include 'partials/article_seo_head.html.twig' %}
+{% endblock %}
+
 {% block content %}
-<main class="default-article-wrap">
+{% set thumb_file = page.header.cover_image ?? page.header.thumbnail ?? page.header.image %}
+{% set thumb_media = (thumb_file and page.media[thumb_file]) ? page.media[thumb_file] : (page.media.images|first) %}
+{% set thumb_url = thumb_media ? thumb_media.url : '' %}
+{% set display_cat = (page.header.custom_category|default('')|trim) ?: (page.header.category|default('')|trim) %}
+{% set match_cat = display_cat ?: 'Editorial' %}
+{% set author_name = (page.header.author_name|default('')|trim) ?: (site.author.name|default(site.title)|trim) %}
+{% set lead_text = (page.header.subtitle ?? page.header.card_summary ?? '')|trim %}
+
+{# Collect Tags / Keywords from taxonomy.tag, header.tags, and header.keywords #}
+{% set article_tags = [] %}
+{% if page.taxonomy.tag is iterable %}
+    {% for t in page.taxonomy.tag %}
+        {% set clean_t = t|trim %}
+        {% if clean_t and clean_t not in article_tags %}
+            {% set article_tags = article_tags|merge([clean_t]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{% if page.header.tags is defined and page.header.tags %}
+    {% set raw_tags = page.header.tags is iterable ? page.header.tags : page.header.tags|split(',') %}
+    {% for t in raw_tags %}
+        {% set clean_t = t|trim %}
+        {% if clean_t and clean_t not in article_tags %}
+            {% set article_tags = article_tags|merge([clean_t]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{% if page.header.keywords is defined and page.header.keywords %}
+    {% set raw_kw = page.header.keywords is iterable ? page.header.keywords : page.header.keywords|split(',') %}
+    {% for k in raw_kw %}
+        {% set clean_k = k|trim %}
+        {% if clean_k and clean_k not in article_tags %}
+            {% set article_tags = article_tags|merge([clean_k]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<div class="swiss-subpage-shell">
     {% include 'partials/nav.html.twig' %}
-    <article class="default-article-card">
-        {% if not page.home %}
-        <p class="subpage-back-row">
-            <a href="{{ (page.parent and page.parent.routable) ? page.parent.url : (base_url_relative ?: '/') }}" class="subpage-back-link">&larr; Back to {{ (page.parent and page.parent.routable and not page.parent.home) ? page.parent.title : 'Home' }}</a>
-        </p>
+
+    <main class="swiss-subpage-body swiss-work-single-wrap">
+        <article class="swiss-article-single" itemscope itemtype="https://schema.org/BlogPosting">
+            <meta itemprop="mainEntityOfPage" content="{{ page.url(true)|e('html_attr') }}" />
+            {% if page.modified %}<meta itemprop="dateModified" content="{{ page.modified|date('c')|e('html_attr') }}" />{% endif %}
+            {% if author_name %}<meta itemprop="author" content="{{ author_name|e('html_attr') }}" />{% endif %}
+            {% if match_cat %}<meta itemprop="articleSection" content="{{ match_cat|e('html_attr') }}" />{% endif %}
+            {% if article_tags|length > 0 %}<meta itemprop="keywords" content="{{ article_tags|join(', ')|e('html_attr') }}" />{% endif %}
+
+            <!-- Top Breadcrumb / Back Navigation -->
+            {% if not page.home %}
+            <nav class="swiss-work-back-row" aria-label="Breadcrumb">
+                <a href="{{ (page.parent and page.parent.routable) ? page.parent.url : (base_url_relative ?: '/') }}" class="subpage-back-link">&larr; Back to {{ (page.parent and page.parent.routable and not page.parent.home) ? page.parent.title : 'Home' }}</a>
+            </nav>
+            {% endif %}
+
+            <header class="swiss-article-header">
+                <div class="swiss-article-meta">
+                    {% if display_cat %}
+                        <span class="swiss-article-kicker">{{ display_cat }}</span>
+                    {% endif %}
+                    {% if page.date %}
+                        {% if display_cat %}<span aria-hidden="true">&middot;</span>{% endif %}
+                        <time datetime="{{ page.date|date('c') }}" itemprop="datePublished">{{ page.date|date('M d, Y') }}</time>
+                    {% endif %}
+                    {% if page.header.read_time %}
+                        <span aria-hidden="true">&middot;</span>
+                        <span>{{ page.header.read_time }}</span>
+                    {% endif %}
+                </div>
+
+                <h1 class="swiss-article-title" itemprop="headline">{{ page.title }}</h1>
+
+                {% if lead_text %}
+                    <p class="swiss-article-lead" itemprop="description">{{ lead_text }}</p>
+                {% endif %}
+            </header>
+
+            {% if thumb_url %}
+            <figure class="swiss-article-cover">
+                <img src="{{ thumb_url }}"
+                     alt="{{ (page.header.cover_caption ?: page.title)|e('html_attr') }}"
+                     itemprop="image"
+                     loading="eager"
+                     fetchpriority="high" />
+                {% if page.header.cover_caption %}
+                    <figcaption>{{ page.header.cover_caption }}</figcaption>
+                {% endif %}
+            </figure>
+            {% endif %}
+
+            <div class="prose" itemprop="articleBody">
+                {{ page.content|raw }}
+            </div>
+
+            {% if article_tags|length > 0 %}
+            {% set blog_base_url = (page.parent and page.parent.routable) ? page.parent.url : (base_url_relative ~ '/blog') %}
+            <div class="swiss-work-tags-block">
+                <span class="swiss-work-tags-label">Tags &amp; Keywords</span>
+                <ul class="swiss-work-tags-list">
+                    {% for tag in article_tags %}
+                    <li>
+                        <a href="{{ blog_base_url }}?tag={{ tag|url_encode }}" rel="tag" class="swiss-work-tag-pill">#{{ tag }}</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+        </article>
+
+        <!-- BOTTOM SECTION: Related Articles in the Same Category -->
+        {% if page.parent and match_cat %}
+            {% set related_articles = [] %}
+            {% for sib in page.parent.children.published.order('date', 'desc') %}
+                {% if sib.route != page.route %}
+                    {% set sib_default_cat = (sib.template == 'item') ? 'Editorial' : '' %}
+                    {% set sib_cat = ((sib.header.custom_category|default('')|trim) ?: (sib.header.category|default(sib_default_cat)|trim)) %}
+                    {% if sib_cat|lower == match_cat|lower %}
+                        {% set related_articles = related_articles|merge([sib]) %}
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+
+            {% if related_articles|length > 0 %}
+            <section class="swiss-related-works" aria-labelledby="related-articles-heading">
+                <div class="swiss-related-header">
+                    <h2 class="swiss-related-title" id="related-articles-heading">More in {{ match_cat }}</h2>
+                    <a href="{{ page.parent.url }}" class="subpage-back-link">All {{ (page.parent.routable and not page.parent.home) ? page.parent.title : 'Articles' }} &rarr;</a>
+                </div>
+
+                <div class="swiss-showcase-works-grid">
+                    {% for ra in related_articles|slice(0, 6) %}
+                        {% set ra_thumb_file = ra.header.cover_image ?? ra.header.thumbnail ?? ra.header.image %}
+                        {% set ra_thumb_media = (ra_thumb_file and ra.media[ra_thumb_file]) ? ra.media[ra_thumb_file] : (ra.media.images|first) %}
+                        {% set ra_cat = ((ra.header.custom_category|default('')|trim) ?: (ra.header.category|default('Editorial')|trim)) %}
+                        {% set ra_sub = ra.header.subtitle ?? ra.header.card_summary ?? ((ra.header.summary is defined and ra.header.summary is not iterable) ? ra.header.summary : '') %}
+                        {% if not ra_sub %}
+                            {% set ra_sub = ra.summary(120)|striptags|trim %}
+                        {% endif %}
+                        <a class="swiss-showcase-work-card" href="{{ ra.url }}">
+                            <div class="swiss-showcase-work-thumb">
+                                {% if ra_thumb_media %}
+                                    <img src="{{ ra_thumb_media.url }}" alt="{{ ra.title|e('html_attr') }}" loading="lazy" />
+                                {% else %}
+                                    <div class="swiss-showcase-work-empty"></div>
+                                {% endif %}
+                            </div>
+                            <div class="swiss-showcase-work-meta">
+                                <span class="swiss-showcase-work-cat">{{ ra_cat }}</span>
+                                {% if ra.header.year %}
+                                    <span class="swiss-showcase-work-year">{{ ra.header.year }}</span>
+                                {% elseif ra.date %}
+                                    <span class="swiss-showcase-work-year">{{ ra.date|date('M d, Y') }}</span>
+                                {% endif %}
+                            </div>
+                            <h3 class="swiss-showcase-work-title">{{ ra.title }}</h3>
+                            {% if ra_sub %}
+                                <p class="swiss-showcase-work-sub">{{ ra_sub }}</p>
+                            {% endif %}
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
         {% endif %}
-        <h1>{{ page.title }}</h1>
-        {% if page.date %}
-            <p class="subpage-meta">{{ page.date|date('M d, Y') }}{% if page.header.read_time %} &middot; {{ page.header.read_time }}{% endif %}</p>
-        {% endif %}
-        <div class="prose">
-            {{ page.content|raw }}
-        </div>
-    </article>
-    {% include 'partials/footer.html.twig' %}
-</main>
+    </main>
+
+    <div class="swiss-subpage-footer-wrap">
+        {% include 'partials/footer.html.twig' %}
+    </div>
+</div>
 {% endblock %}
