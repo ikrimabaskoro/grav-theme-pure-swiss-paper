@@ -1,3 +1,12 @@
+# v1.1.1
+## 12/03/2026
+
+1. [](#new)
+    * Add `head_extra` SEO & Google Site Name structured data block to `templates/swiss_home.html.twig`, outputting canonical URL, Open Graph (`og:site_name`, `og:title`, `og:description`, `og:url`), Twitter Card tags, and Schema.org JSON-LD (`WebSite` with `name` and `alternateName`, plus `Person` with `jobTitle` and `sameAs` social profiles).
+2. [](#improved)
+    * Update `<title>` formatting in `templates/partials/base.html.twig` so the homepage outputs `{Site Title} — {Role Subtitle}` directly instead of prefixing `Home — `, strengthening brand/personal name recognition in Google Search results.
+    * Guard homepage fallback `<meta name="description">` output when `site.metadata.description` or `page.header.metadata.description` is already rendered by Grav's metadata partial to prevent duplicate meta description tags.
+
 # v1.1.0
 ## 12/01/2026
 

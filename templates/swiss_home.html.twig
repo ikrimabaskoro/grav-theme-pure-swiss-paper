@@ -1,6 +1,60 @@
 {% extends 'partials/base.html.twig' %}
 {% import 'partials/icons.html.twig' as icons %}
 
+{% block head_extra %}
+    {% set home_url = uri.rootUrl(true) ~ '/' %}
+    {% set home_desc = (page.header.bio_text ?? site.metadata.description ?? '')|striptags|trim|slice(0, 160) %}
+    {% set home_title = site.title ~ (page.header.role_subtitle ? ' — ' ~ page.header.role_subtitle : '') %}
+    {% set same_as = [] %}
+    {% if page.header.socials is iterable %}
+        {% for s in page.header.socials %}
+            {% if s.url is defined and s.url starts with 'http' %}
+                {% set same_as = same_as|merge([s.url]) %}
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    <link rel="canonical" href="{{ home_url|e }}" />
+    {% if home_desc and not (site.metadata.description or page.header.metadata.description) %}
+        <meta name="description" content="{{ home_desc|e }}" />
+    {% endif %}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="{{ site.title|e }}" />
+    <meta property="og:title" content="{{ home_title|e }}" />
+    {% if home_desc %}
+        <meta property="og:description" content="{{ home_desc|e }}" />
+    {% endif %}
+    <meta property="og:url" content="{{ home_url|e }}" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="{{ home_title|e }}" />
+    {% if home_desc %}
+        <meta name="twitter:description" content="{{ home_desc|e }}" />
+    {% endif %}
+
+    {% set schema_website = {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        'name': site.title,
+        'alternateName': uri.host,
+        'url': home_url
+    } %}
+    {% set schema_person = {
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        'name': site.title,
+        'url': home_url
+    } %}
+    {% if page.header.role_subtitle %}
+        {% set schema_person = schema_person|merge({'jobTitle': page.header.role_subtitle}) %}
+    {% endif %}
+    {% if same_as|length > 0 %}
+        {% set schema_person = schema_person|merge({'sameAs': same_as}) %}
+    {% endif %}
+
+    <script type="application/ld+json">{{ schema_website|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
+    <script type="application/ld+json">{{ schema_person|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
+{% endblock %}
+
 {% block content %}
 {% set fallback_cfg = theme_config|default({}) %}
 {% set avatar_type = page.header.avatar_type|default(fallback_cfg.avatar_type|default('vector')) %}

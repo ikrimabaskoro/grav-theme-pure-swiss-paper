@@ -23,7 +23,7 @@ A responsive, minimalist-clean, ultra-crisp personal portfolio, case study showc
 - **Dual Blog Article Architecture (`item` Template)**:
   - Publish quick articles inline via frontmatter list items on the homepage, or create full child pages (`template: item`) under `/home` or `/blog` with dedicated permalink URLs, cover captions, `#tag` pills, Article Reader Modal support, and category-matched **Related Articles**.
 - **Built-In SEO & Schema.org Structured Data**:
-  - Dedicated SEO head partials (`work_seo_head.html.twig` and `article_seo_head.html.twig`) automatically generate canonical URLs, meta descriptions, dynamic keywords, Open Graph / Twitter Card tags, and JSON-LD Schema.org structured data (`CreativeWork`, `BlogPosting`, and `BreadcrumbList`).
+  - Dedicated SEO head partials (`work_seo_head.html.twig` and `article_seo_head.html.twig`) automatically generate canonical URLs, meta descriptions, dynamic keywords, Open Graph / Twitter Card tags, and JSON-LD Schema.org structured data (`WebSite`, `Person`, `CreativeWork`, `BlogPosting`, and `BreadcrumbList`) along with explicit Google Site Name (`og:site_name`) signals.
 - **Self-Hosted Typography & Zero External Dependencies**:
   - Bundles `Inter` WOFF2 font weights (`400`–`800`) locally in `fonts/` alongside `fonts/OFL.txt` for fast loading, offline reliability, and GDPR compliance.
 - **Global Single-Source Favicon & Footer**:
@@ -43,9 +43,9 @@ A responsive, minimalist-clean, ultra-crisp personal portfolio, case study showc
 
 ### Method 1: Grav Admin Panel — Direct Install (Recommended)
 
-1. Download `pure-swiss-paper_v1.1.0.zip`.
+1. Download `pure-swiss-paper_v1.1.1.zip`.
 2. Log in to your **Grav Admin Panel** and navigate to **Tools -> Direct Install** in the left sidebar.
-3. Upload or drop `pure-swiss-paper_v1.1.0.zip` into the package installer and click **Install**.
+3. Upload or drop `pure-swiss-paper_v1.1.1.zip` into the package installer and click **Install**.
 4. Navigate to **Themes**, locate **Pure Swiss Paper**, and click **Activate**.
 
 ### Method 2: Grav Package Manager (GPM CLI)
@@ -192,7 +192,7 @@ pure-swiss-paper/
 │   ├── swiss_home.html.twig      # Main split-column portfolio & blog template
 │   └── work_item.html.twig       # Dedicated portfolio case study template
 ├── blueprints.yaml               # Theme metadata & global Admin settings (Favicon & Footer)
-├── CHANGELOG.md                  # Release history (v1.0.0 – v1.1.0)
+├── CHANGELOG.md                  # Release history (v1.0.0 – v1.1.1)
 ├── LICENSE                       # MIT License & font license notices
 ├── pure-swiss-paper.php          # Theme class registering blueprints, templates & global variables
 ├── pure-swiss-paper.yaml         # Default theme configuration

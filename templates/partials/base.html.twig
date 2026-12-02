@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="only light" />
     <meta name="theme-color" content="#FFFFFF" />
-    <title>{% if page.title %}{{ page.title|e('html') }} — {% endif %}{{ site.title|e('html') }}</title>
+    <title>{% if page.home %}{{ site.title|e('html') }}{% if page.header.role_subtitle %} — {{ page.header.role_subtitle|e('html') }}{% endif %}{% else %}{% if page.title %}{{ page.title|e('html') }} — {% endif %}{{ site.title|e('html') }}{% endif %}</title>
     {% include 'partials/metadata.html.twig' ignore missing %}
     {% block head_extra %}{% endblock %}
 
