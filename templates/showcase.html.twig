@@ -41,9 +41,13 @@
             {% set first_video = (not thumb_media and ch.media.videos|first) ? (ch.media.videos|first) : null %}
             {% set default_cat = (ch.template == 'item' or effective_mode == 'article') ? 'Editorial' : 'Project' %}
             {% set cat = ((ch.header.custom_category|default('')|trim) ?: (ch.header.category|default(default_cat)|trim)) %}
-            {% set card_sub = ch.header.subtitle ?? ch.header.card_summary ?? ((ch.header.summary is defined and ch.header.summary is not iterable) ? ch.header.summary : '') %}
-            {% if not card_sub and (ch.template == 'item' or effective_mode == 'article') %}
-                {% set card_sub = ch.summary(140)|striptags|trim %}
+            {% if ch.template == 'item' or effective_mode == 'article' %}
+                {% set card_sub = (ch.header.card_summary ?? ch.header.subtitle ?? ((ch.header.summary is defined and ch.header.summary is not iterable) ? ch.header.summary : ''))|trim %}
+                {% if not card_sub %}
+                    {% set card_sub = ch.summary(220)|striptags|trim %}
+                {% endif %}
+            {% else %}
+                {% set card_sub = (ch.header.subtitle ?? ch.header.card_summary ?? ((ch.header.summary is defined and ch.header.summary is not iterable) ? ch.header.summary : ''))|trim %}
             {% endif %}
             {% set it_tags = [] %}
             {% if ch.taxonomy.tag is iterable %}

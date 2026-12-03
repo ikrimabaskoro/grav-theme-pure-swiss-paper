@@ -319,8 +319,11 @@ form:
                   default: 'Editorial'
                 .summary:
                   type: textarea
-                  label: 'Card Excerpt (2-line summary)'
+                  label: 'Card Excerpt / Preview Summary (Required)'
                   rows: 2
+                  placeholder: 'Required preview summary shown on the article card and inside the Article Preview Pop-Up.'
+                  validate:
+                    required: true
                 .cover_style:
                   type: select
                   label: 'Cover Thumbnail Mode'

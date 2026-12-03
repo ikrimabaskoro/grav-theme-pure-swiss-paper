@@ -34,9 +34,12 @@ form:
               placeholder: 'Concise introductory hook displayed below the article headline.'
             header.card_summary:
               type: textarea
-              label: 'Short Card Summary / Excerpt (2 lines)'
+              label: 'Short Card Summary / Excerpt (Required)'
               rows: 2
-              placeholder: 'Summary shown on Blog and Home article cards.'
+              placeholder: 'Required preview summary shown on Blog/Home article cards and the Article Preview Pop-Up.'
+              description: 'Required: Displayed on article cards and inside the Homepage Article Preview Pop-Up. If omitted in raw Markdown, falls back automatically to the opening excerpt of the article body.'
+              validate:
+                required: true
             header.cover_image:
               type: filepicker
               label: 'Cover Image (16:9 recommended)'

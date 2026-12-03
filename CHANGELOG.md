@@ -1,3 +1,11 @@
+# v1.1.2
+## 12/04/2026
+
+1. [](#improved)
+    * Update the Homepage Article Preview Pop-Up (`templates/swiss_home.html.twig`) to display the article's `Card Summary` preview rather than the full article body so the modal acts as a clean teaser ahead of the **Open Full Article Page →** button.
+    * Enforce `Short Card Summary / Excerpt` (`header.card_summary` in `blueprints/pages/item.yaml` and `.summary` in `blueprints/pages/swiss_home.yaml`) as a required Admin field, with automatic fallback to the opening excerpt of the article body when omitted in raw Markdown files.
+    * Add Swiss Paper Markdown table styling (`table`, `thead`, `th`, `td` with `1px solid #E5E7EB` grid borders, header shading, and cell padding) to `.prose` and `.modal-article-body` in `css/pure-swiss-paper.css`.
+
 # v1.1.1
 ## 12/03/2026
 

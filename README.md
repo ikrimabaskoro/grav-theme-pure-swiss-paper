@@ -43,9 +43,9 @@ A responsive, minimalist-clean, ultra-crisp personal portfolio, case study showc
 
 ### Method 1: Grav Admin Panel — Direct Install (Recommended)
 
-1. Download `pure-swiss-paper_v1.1.1.zip`.
+1. Download `pure-swiss-paper_v1.1.2.zip`.
 2. Log in to your **Grav Admin Panel** and navigate to **Tools -> Direct Install** in the left sidebar.
-3. Upload or drop `pure-swiss-paper_v1.1.1.zip` into the package installer and click **Install**.
+3. Upload or drop `pure-swiss-paper_v1.1.2.zip` into the package installer and click **Install**.
 4. Navigate to **Themes**, locate **Pure Swiss Paper**, and click **Activate**.
 
 ### Method 2: Grav Package Manager (GPM CLI)
@@ -192,7 +192,7 @@ pure-swiss-paper/
 │   ├── swiss_home.html.twig      # Main split-column portfolio & blog template
 │   └── work_item.html.twig       # Dedicated portfolio case study template
 ├── blueprints.yaml               # Theme metadata & global Admin settings (Favicon & Footer)
-├── CHANGELOG.md                  # Release history (v1.0.0 – v1.1.1)
+├── CHANGELOG.md                  # Release history (v1.0.0 – v1.1.2)
 ├── LICENSE                       # MIT License & font license notices
 ├── pure-swiss-paper.php          # Theme class registering blueprints, templates & global variables
 ├── pure-swiss-paper.yaml         # Default theme configuration

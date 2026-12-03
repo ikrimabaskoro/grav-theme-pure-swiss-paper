@@ -1778,6 +1778,39 @@ html, body {
   text-underline-offset: 3px;
 }
 
+.modal-article-body table,
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #374151;
+  border: 1px solid var(--border-card);
+}
+
+.modal-article-body th,
+.modal-article-body td,
+.prose th,
+.prose td {
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: top;
+  border: 1px solid var(--border-card);
+}
+
+.modal-article-body thead th,
+.prose thead th {
+  background-color: #F9FAFB;
+  color: #111827;
+  font-weight: 600;
+}
+
+.modal-article-body tbody tr:nth-child(even),
+.prose tbody tr:nth-child(even) {
+  background-color: #FCFCFD;
+}
+
 /* ==========================================================================
    v1.1.0 Additions: Global Locked Subpage Shell, Showcase & Work Detail
    ========================================================================== */

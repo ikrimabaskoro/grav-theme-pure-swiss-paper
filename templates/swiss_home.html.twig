@@ -352,9 +352,9 @@
                     {% elseif child.media.images|first %}
                         {% set c_img = (child.media.images|first).url %}
                     {% endif %}
-                    {% set c_summary = child.header.card_summary|default((child.header.summary is defined and child.header.summary is not iterable) ? child.header.summary : '') %}
+                    {% set c_summary = (child.header.card_summary|default((child.header.summary is defined and child.header.summary is not iterable) ? child.header.summary : ''))|trim %}
                     {% if not c_summary %}
-                        {% set c_summary = child.summary(140)|striptags %}
+                        {% set c_summary = child.summary(260)|striptags|trim %}
                     {% endif %}
                     {% set c_tags = [] %}
                     {% if child.taxonomy.tag is iterable %}
@@ -387,14 +387,18 @@
             {% for art in articles_list %}
                 {% set a_img = (art.image and page.media[art.image]) ? page.media[art.image].url : '' %}
                 {% set a_style = art.cover_style|default(a_img ? 'image' : 'light_swiss') %}
-                {% set raw_md = art.body|default(art.summary|default('')) %}
+                {% set raw_md = art.body|default('') %}
+                {% set a_summary = (art.summary|default(''))|trim %}
+                {% if not a_summary and raw_md %}
+                    {% set a_summary = raw_md|markdown|striptags|trim|slice(0, 260) %}
+                {% endif %}
                 {% set a_dest_url = (art.url ?? art.live_url ?? '')|trim %}
                 {% set combined_articles = combined_articles|merge([{
                     'title': art.title,
                     'date': art.date|default(''),
                     'read_time': art.read_time|default('4 min read'),
                     'category': art.category|default('Editorial'),
-                    'summary': art.summary|default(''),
+                    'summary': a_summary,
                     'cover_style': a_style,
                     'image_url': a_img,
                     'body_html': raw_md|markdown,
@@ -454,7 +458,7 @@
                             </div>
                             <p class="article-summary">{{ art.summary }}</p>
                         </div>
-                        <template class="js-article-body-tpl">{{ art.body_html|raw }}</template>
+                        <template class="js-article-body-tpl">{% if art.summary %}<p>{{ art.summary }}</p>{% endif %}</template>
                     </article>
                     {% endfor %}
                 </div>
